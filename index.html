@@ -1,418 +1,1741 @@
 <!DOCTYPE html>
-<html lang="es" class="dark">
+<html lang="es-AR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Calcu3D - Presupuestos Rápidos de Impresión 3D</title>
-  <meta name="description" content="Calculadora institucional para presupuestar impresiones 3D por WhatsApp sin conocimientos técnicos.">
-  
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            // 1. ROJO (Color principal / Marca)
-            brand: {
-              50: '#fef2f2',
-              100: '#fee2e2',
-              400: '#f87171',
-              500: '#ef4444',
-              600: '#dc2626',
-              700: '#b91c1c',
-              800: '#991b1b',
-            },
-            // 3. AZUL (Color secundario institucional)
-            instBlue: {
-              400: '#60a5fa',
-              500: '#3b82f6',
-              600: '#2563eb',
-              700: '#1d4ed8',
-              800: '#1e40af',
-              900: '#1e3a8a',
-              950: '#0f172a',
-            }
-          },
-          fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
-            mono: ['JetBrains Mono', 'ui-monospace', 'monospace']
-          }
-        }
-      }
-    }
-  </script>
-
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ISES 3D | Calculadora Profesional de Costos y Presupuestos FDM</title>
+  <meta name="description" content="Calculadora técnica y profesional de costos, márgenes y presupuestos para impresión 3D FDM. Desarrollada para ISES - Laboratorio de Fabricación Digital.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
-    input[type=number]::-webkit-inner-spin-button,
-    input[type=number]::-webkit-outer-spin-button {
-      -webkit-appearance: none;
-      margin: 0;
-    }
-    input[type=number] {
-      -moz-appearance: textfield;
-    }
-    .custom-scroll::-webkit-scrollbar {
-      width: 5px;
-    }
-    .custom-scroll::-webkit-scrollbar-thumb {
-      background: #334155;
-      border-radius: 9999px;
-    }
+:root {
+  /* Institutional Colors: Blanco (1), Rojo (2), Azul (3) */
+  --white: #ffffff;
+  --bg-canvas: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-alt: #f1f5f9;
+  --border-color: #e2e8f0;
+  --border-hover: #cbd5e1;
+  
+  /* Primary Brand: Rojo Institucional ISES */
+  --red-600: #dc2626;
+  --red-700: #b91c1c;
+  --red-800: #991b1b;
+  --red-500: #ef4444;
+  --red-100: #fee2e2;
+  --red-50: #fef2f2;
+  
+  /* Secondary Brand: Azul Técnico / Académico ISES */
+  --blue-900: #0f172a;
+  --blue-800: #1e3a8a;
+  --blue-700: #1d4ed8;
+  --blue-600: #2563eb;
+  --blue-500: #3b82f6;
+  --blue-100: #dbeafe;
+  --blue-50: #eff6ff;
+
+  /* Neutral Text & Shadows */
+  --text-main: #0f172a;
+  --text-muted: #64748b;
+  --text-dim: #94a3b8;
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.07), 0 2px 4px -2px rgb(0 0 0 / 0.07);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.08), 0 4px 6px -4px rgb(0 0 0 / 0.05);
+  --shadow-red: 0 4px 14px 0 rgba(220, 38, 38, 0.25);
+  
+  /* Breakdown Palette */
+  --cat-material: #dc2626;
+  --cat-machine: #1e3a8a;
+  --cat-labor: #f59e0b;
+  --cat-extras: #8b5cf6;
+  --cat-overhead: #0284c7;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--bg-canvas);
+  color: var(--text-main);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+input, select, textarea, button {
+  font-family: inherit;
+  font-size: 0.9rem;
+}
+
+/* Container */
+.container {
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* Top Institutional Ribbon */
+.top-ribbon {
+  background: var(--blue-900);
+  color: #94a3b8;
+  font-size: 0.76rem;
+  border-bottom: 2px solid var(--red-600);
+  padding: 6px 0;
+}
+.top-ribbon .container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ribbon-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #f8fafc;
+  font-weight: 600;
+}
+.ribbon-badge span {
+  background: var(--red-600);
+  color: white;
+  padding: 1px 7px;
+  border-radius: 99px;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* Institutional Header */
+.header {
+  background: var(--white);
+  border-bottom: 1px solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+.header-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  gap: 16px;
+}
+.brand-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  color: inherit;
+}
+.emblem-box {
+  width: 44px;
+  height: 44px;
+  background: linear-gradient(135deg, var(--red-600) 0%, var(--red-700) 100%);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: 800;
+  font-size: 0.95rem;
+  box-shadow: var(--shadow-red);
+  position: relative;
+  overflow: hidden;
+}
+.emblem-box::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--blue-700);
+}
+.brand-text h1 {
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--blue-900);
+  line-height: 1.2;
+}
+.brand-text h1 span {
+  color: var(--red-600);
+}
+.brand-text p {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.header-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.15s ease;
+  cursor: pointer;
+  border: 1px solid var(--border-color);
+  background: var(--white);
+  color: var(--blue-800);
+}
+.header-btn:hover {
+  background: var(--blue-50);
+  border-color: var(--blue-600);
+}
+.header-btn.btn-print {
+  background: var(--blue-900);
+  color: white;
+  border-color: var(--blue-900);
+}
+.header-btn.btn-print:hover {
+  background: var(--blue-800);
+}
+
+/* Subheader & Controls Bar */
+.controls-banner {
+  background: var(--white);
+  border-bottom: 1px solid var(--border-color);
+  padding: 16px 0;
+}
+.controls-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.mode-pills {
+  display: inline-flex;
+  background: var(--bg-alt);
+  padding: 4px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+}
+.mode-pill {
+  border: none;
+  background: transparent;
+  padding: 7px 18px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.mode-pill.active {
+  background: var(--white);
+  color: var(--blue-900);
+  box-shadow: var(--shadow-sm);
+}
+.mode-pill.active.pro {
+  color: var(--red-600);
+}
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #10b981;
+  display: inline-block;
+  animation: pulseDot 2s infinite;
+}
+@keyframes pulseDot {
+  0% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(1.2); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.btn-reset {
+  background: transparent;
+  border: 1px dashed var(--border-color);
+  color: var(--text-muted);
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+.btn-reset:hover {
+  background: var(--red-50);
+  color: var(--red-600);
+  border-color: var(--red-600);
+}
+
+/* G-Code Reader Card */
+.gcode-card {
+  margin-top: 20px;
+  background: linear-gradient(135deg, var(--white) 0%, var(--blue-50) 100%);
+  border: 1.5px dashed var(--blue-600);
+  border-radius: var(--radius-lg);
+  padding: 18px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  box-shadow: var(--shadow-sm);
+}
+.gcode-info {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.gcode-icon {
+  width: 44px;
+  height: 44px;
+  background: var(--blue-100);
+  color: var(--blue-700);
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.gcode-text strong {
+  display: block;
+  font-size: 0.95rem;
+  color: var(--blue-900);
+  font-weight: 700;
+}
+.gcode-text p {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+.gcode-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.gcode-btn {
+  position: relative;
+  background: var(--blue-700);
+  color: white;
+  padding: 9px 18px;
+  border-radius: var(--radius-md);
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  transition: background 0.15s;
+}
+.gcode-btn:hover {
+  background: var(--blue-800);
+}
+.gcode-btn input[type="file"] {
+  position: absolute;
+  top: 0; left: 0; width: 100%; height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* Main Calculator Layout */
+.main-grid {
+  display: grid;
+  grid-template-columns: 1fr 410px;
+  gap: 24px;
+  margin-top: 24px;
+  margin-bottom: 60px;
+  align-items: start;
+}
+
+/* Step Cards & Accordion */
+.step-card {
+  background: var(--white);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  margin-bottom: 16px;
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+.step-card:hover {
+  border-color: var(--border-hover);
+}
+.step-header {
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  user-select: none;
+  background: var(--white);
+}
+.step-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.step-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--blue-50);
+  color: var(--blue-700);
+  border: 1.5px solid var(--blue-600);
+  font-weight: 800;
+  font-size: 0.8rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.step-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--blue-900);
+}
+.step-subtitle {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-weight: 500;
+  margin-top: 1px;
+}
+.step-chevron {
+  color: var(--text-muted);
+  transition: transform 0.2s;
+}
+details[open] > summary .step-chevron {
+  transform: rotate(180deg);
+}
+summary {
+  list-style: none;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+.step-body {
+  padding: 0 20px 20px;
+  border-top: 1px solid var(--border-color);
+  background: var(--white);
+  padding-top: 16px;
+}
+
+/* Form Inputs and Fields */
+.field-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 14px;
+}
+.field-row.cols-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+.field-row.cols-2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.field label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--blue-900);
+}
+.field-help {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+.input-group {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.input-affix {
+  position: absolute;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  pointer-events: none;
+  font-weight: 600;
+}
+.input-affix.prefix {
+  left: 12px;
+}
+.input-affix.suffix {
+  right: 12px;
+}
+.field input, .field select {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: var(--white);
+  color: var(--text-main);
+  font-size: 0.88rem;
+  transition: all 0.15s ease;
+}
+.field input.has-prefix {
+  padding-left: 28px;
+}
+.field input.has-suffix {
+  padding-right: 38px;
+}
+.field input:focus, .field select:focus {
+  outline: none;
+  border-color: var(--red-600);
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+}
+
+/* Dynamic Tables (Filaments, Labor, Extras) */
+.dynamic-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.dynamic-row {
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  display: grid;
+  gap: 12px;
+  position: relative;
+}
+.dynamic-row-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 700;
+  font-size: 0.82rem;
+  color: var(--blue-900);
+}
+.btn-remove-row {
+  background: transparent;
+  border: none;
+  color: var(--text-dim);
+  cursor: pointer;
+  font-size: 0.85rem;
+  padding: 2px 6px;
+  border-radius: 4px;
+  transition: all 0.15s;
+}
+.btn-remove-row:hover {
+  background: var(--red-100);
+  color: var(--red-600);
+}
+.btn-add-row {
+  background: var(--white);
+  border: 1.5px dashed var(--blue-600);
+  color: var(--blue-700);
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.15s;
+}
+.btn-add-row:hover {
+  background: var(--blue-50);
+  border-color: var(--blue-800);
+}
+
+/* Production calculation preview equations */
+.equation-box {
+  background: var(--blue-50);
+  border-left: 3px solid var(--blue-600);
+  padding: 10px 14px;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font-size: 0.8rem;
+  color: var(--blue-900);
+  margin-top: 8px;
+}
+
+/* Pro-Only Notice or toggles */
+.pro-only {
+  display: none;
+}
+body.is-pro .pro-only {
+  display: block;
+}
+body.is-quick .quick-only {
+  display: block;
+}
+body.is-pro .quick-only {
+  display: none;
+}
+
+/* Right Column: Sticky Results Card */
+.sticky-panel {
+  position: sticky;
+  top: 86px;
+}
+.results-card {
+  background: var(--white);
+  border: 1.5px solid var(--border-color);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+
+/* Top Price Highlight */
+.price-hero {
+  background: linear-gradient(135deg, var(--blue-900) 0%, #1e293b 100%);
+  color: white;
+  padding: 24px 20px;
+  position: relative;
+  border-bottom: 4px solid var(--red-600);
+}
+.price-hero-label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #94a3b8;
+  font-weight: 700;
+}
+.price-hero-val {
+  font-size: 2.25rem;
+  font-weight: 800;
+  color: white;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  margin: 6px 0 4px;
+  font-family: 'JetBrains Mono', monospace;
+}
+.price-hero-sub {
+  font-size: 0.85rem;
+  color: #cbd5e1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.margin-badge {
+  background: rgba(16, 185, 129, 0.2);
+  border: 1px solid #10b981;
+  color: #34d399;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 99px;
+}
+
+/* 4-KPI Grid */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: var(--border-color);
+  border-bottom: 1px solid var(--border-color);
+}
+.kpi-cell {
+  background: var(--white);
+  padding: 12px 16px;
+}
+.kpi-title {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.kpi-number {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--blue-900);
+  margin-top: 3px;
+  font-family: 'JetBrains Mono', monospace;
+}
+.kpi-number.green {
+  color: #059669;
+}
+
+/* Breakdown Bar */
+.breakdown-section {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border-color);
+}
+.breakdown-header {
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--blue-900);
+  margin-bottom: 8px;
+  display: flex;
+  justify-content: space-between;
+}
+.breakdown-bar {
+  height: 10px;
+  border-radius: 99px;
+  background: var(--bg-alt);
+  display: flex;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+.bar-seg {
+  height: 100%;
+  transition: width 0.3s ease;
+}
+.bar-seg.mat { background: var(--cat-material); }
+.bar-seg.mac { background: var(--cat-machine); }
+.bar-seg.lab { background: var(--cat-labor); }
+.bar-seg.ext { background: var(--cat-extras); }
+.bar-seg.ovh { background: var(--cat-overhead); }
+
+.breakdown-items {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.breakdown-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.78rem;
+}
+.breakdown-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  margin-right: 6px;
+}
+
+/* 3 Pricing Tiers */
+.tiers-section {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border-color);
+  background: var(--bg-canvas);
+}
+.tiers-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+.tiers-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.tier-box {
+  background: var(--white);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 8px 6px;
+  text-align: center;
+  transition: all 0.15s;
+}
+.tier-box.active {
+  border: 2px solid var(--red-600);
+  background: var(--red-50);
+}
+.tier-name {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.tier-box.active .tier-name {
+  color: var(--red-700);
+}
+.tier-val {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--blue-900);
+  margin-top: 2px;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* Logistics & Production summary list */
+.logistics-section {
+  padding: 14px 20px;
+  font-size: 0.78rem;
+}
+.logistics-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 0;
+  color: var(--text-muted);
+}
+.logistics-row strong {
+  color: var(--blue-900);
+}
+
+/* Result Action Buttons */
+.results-actions {
+  padding: 16px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.btn-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 11px 16px;
+  border-radius: var(--radius-md);
+  font-size: 0.88rem;
+  font-weight: 700;
+  border: none;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.btn-action.btn-whatsapp {
+  background: #25d366;
+  color: white;
+  box-shadow: 0 3px 10px rgba(37, 211, 102, 0.3);
+}
+.btn-action.btn-whatsapp:hover {
+  background: #20ba5a;
+}
+.btn-action.btn-official-pdf {
+  background: var(--red-600);
+  color: white;
+  box-shadow: var(--shadow-red);
+}
+.btn-action.btn-official-pdf:hover {
+  background: var(--red-700);
+}
+.btn-action.btn-secondary {
+  background: var(--bg-alt);
+  color: var(--blue-900);
+  border: 1px solid var(--border-color);
+}
+.btn-action.btn-secondary:hover {
+  background: var(--border-color);
+}
+
+/* Warning box */
+.calc-warning {
+  display: none;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #92400e;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  font-size: 0.75rem;
+  margin: 12px 20px;
+  line-height: 1.4;
+}
+.calc-warning.visible {
+  display: block;
+}
+
+/* Educational Section */
+.edu-section {
+  background: var(--white);
+  border-top: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--border-color);
+  padding: 50px 0;
+  margin-top: 20px;
+}
+.edu-heading {
+  max-width: 720px;
+  margin-bottom: 32px;
+}
+.edu-heading span {
+  color: var(--red-600);
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.edu-heading h2 {
+  font-size: 1.7rem;
+  font-weight: 800;
+  color: var(--blue-900);
+  letter-spacing: -0.02em;
+  margin-top: 4px;
+}
+.edu-heading p {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  margin-top: 6px;
+}
+.edu-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+}
+.edu-card {
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 22px;
+}
+.edu-card-icon {
+  width: 36px;
+  height: 36px;
+  background: var(--red-100);
+  color: var(--red-600);
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
+  font-size: 1.1rem;
+}
+.edu-card h3 {
+  font-size: 1rem;
+  color: var(--blue-900);
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.edu-card p {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+.edu-formula {
+  margin-top: 10px;
+  background: var(--white);
+  border: 1px solid var(--border-color);
+  border-left: 3px solid var(--red-600);
+  padding: 8px 12px;
+  border-radius: 4px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  color: var(--blue-900);
+}
+
+/* Modal for WhatsApp Preview */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(4px);
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.modal-overlay.open {
+  display: flex;
+}
+.modal-card {
+  background: var(--white);
+  border-radius: var(--radius-xl);
+  max-width: 560px;
+  width: 100%;
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  animation: modalIn 0.2s ease-out;
+}
+@keyframes modalIn {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.modal-header {
+  padding: 16px 20px;
+  background: var(--blue-900);
+  color: white;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.modal-header h3 {
+  font-size: 1rem;
+  font-weight: 700;
+}
+.btn-close-modal {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  cursor: pointer;
+  font-size: 1.2rem;
+}
+.btn-close-modal:hover { color: white; }
+.modal-body {
+  padding: 20px;
+}
+.whatsapp-preview-box {
+  background: #e5ddd5;
+  background-image: radial-gradient(#d1c7bc 10%, transparent 11%);
+  background-size: 16px 16px;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  font-family: monospace;
+  font-size: 0.82rem;
+  white-space: pre-wrap;
+  max-height: 280px;
+  overflow-y: auto;
+  border: 1px solid #c2b8ae;
+  color: #111b21;
+}
+.modal-footer {
+  padding: 14px 20px;
+  background: var(--bg-alt);
+  border-top: 1px solid var(--border-color);
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* Toast Notification */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: var(--blue-900);
+  color: white;
+  padding: 12px 20px;
+  border-radius: var(--radius-md);
+  font-size: 0.84rem;
+  font-weight: 600;
+  box-shadow: var(--shadow-lg);
+  border-left: 4px solid var(--red-600);
+  z-index: 200;
+  opacity: 0;
+  transform: translateY(16px);
+  pointer-events: none;
+  transition: all 0.25s ease;
+}
+.toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Print Template (@media print) */
+.print-only {
+  display: none;
+}
+
+@media print {
+  @page {
+    margin: 10mm 12mm;
+    size: A4 portrait;
+  }
+  body {
+    background: white !important;
+    color: #000 !important;
+    font-size: 10pt;
+  }
+  .top-ribbon, .header, .controls-banner, .gcode-card, .calculator-form-col,
+  .results-actions, .edu-section, .modal-overlay, .toast, .no-print {
+    display: none !important;
+  }
+  .main-grid {
+    display: block !important;
+    margin: 0 !important;
+  }
+  .sticky-panel {
+    position: static !important;
+  }
+  .results-card {
+    border: none !important;
+    box-shadow: none !important;
+  }
+  .price-hero {
+    background: white !important;
+    color: black !important;
+    border-bottom: 2px solid #000 !important;
+    padding: 10px 0 !important;
+  }
+  .price-hero-label { color: #444 !important; }
+  .price-hero-val { color: black !important; }
+  .price-hero-sub { color: #333 !important; }
+  .kpi-grid, .tiers-section, .logistics-section, .breakdown-section {
+    background: white !important;
+    border-color: #ccc !important;
+  }
+  .kpi-cell { background: white !important; }
+  .print-only {
+    display: block !important;
+  }
+  .print-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 3px solid #dc2626;
+    padding-bottom: 12px;
+    margin-bottom: 18px;
+  }
+  .print-logo-text h2 {
+    font-size: 16pt;
+    color: #0f172a;
+    margin: 0;
+  }
+  .print-logo-text p {
+    font-size: 9pt;
+    color: #475569;
+    margin: 0;
+  }
+  .print-meta {
+    text-align: right;
+    font-size: 8.5pt;
+    color: #334155;
+  }
+  .print-terms {
+    margin-top: 25px;
+    border-top: 1px solid #cbd5e1;
+    padding-top: 12px;
+    font-size: 8pt;
+    color: #475569;
+  }
+}
+
+@media (max-width: 1024px) {
+  .main-grid {
+    grid-template-columns: 1fr;
+  }
+  .sticky-panel {
+    position: static;
+  }
+}
+
+@media (max-width: 640px) {
+  .field-row.cols-3, .field-row.cols-2 {
+    grid-template-columns: 1fr;
+  }
+  .header-inner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .header-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
+
   </style>
 </head>
-<body class="bg-slate-950 text-white min-h-screen font-sans selection:bg-brand-600 selection:text-white pb-28 md:pb-12">
+<body class="is-pro">
 
-  <!-- ==================== HEADER (ROJO, BLANCO Y AZUL) ==================== -->
-  <header class="border-b border-slate-800/80 bg-slate-900/90 backdrop-blur-md sticky top-0 z-30">
-    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
-      
-      <!-- Logo Institucional -->
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-700 via-brand-600 to-red-500 flex items-center justify-center text-white shadow-lg shadow-brand-600/30 border border-white/20">
-          <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
-            <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
-            <line x1="12" y1="22.08" x2="12" y2="12"></line>
-          </svg>
-        </div>
-        <div>
-          <h1 class="font-bold text-base sm:text-lg text-white leading-tight flex items-center gap-1.5">
-            Calcu<span class="text-brand-500 font-extrabold">3D</span>
-            <span class="text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-instBlue-900/80 text-instBlue-400 border border-instBlue-700/50">PRO</span>
-          </h1>
-          <p class="text-[11px] text-slate-300">Presupuestos rápidos en 3 pasos</p>
-        </div>
+  <!-- Top Institutional Bar -->
+  <div class="top-ribbon no-print">
+    <div class="container">
+      <div class="ribbon-badge">
+        <span>ISES</span> Instituto de Educación Superior — Laboratorio de Prototipado y Fabricación Digital 3D
       </div>
+      <div>
+        Estándar FDM · Cátedra de Modelado y Producción
+      </div>
+    </div>
+  </div>
 
-      <!-- Action: Settings Modal Button (Azul con borde Blanco) -->
-      <button id="btn-open-settings" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-white flex items-center gap-1.5 transition">
-        <svg class="w-4 h-4 text-instBlue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-        <span class="font-medium">Luz & Tarifas</span>
-      </button>
-
+  <!-- Main Header -->
+  <header class="header no-print">
+    <div class="container header-inner">
+      <a href="#" class="brand-logo" aria-label="Inicio">
+        <div class="emblem-box">
+          <span>3D</span>
+        </div>
+        <div class="brand-text">
+          <h1>ISES <span>3D</span> Pro</h1>
+          <p>Sistema Técnico de Costos, Tiempos y Presupuestos</p>
+        </div>
+      </a>
+      <div class="header-actions">
+        <a href="#educacion" class="header-btn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+          Guía Técnica & Fórmulas
+        </a>
+        <button type="button" class="header-btn btn-print" onclick="window.print()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+          Imprimir / PDF
+        </button>
+      </div>
     </div>
   </header>
 
-  <!-- ==================== MAIN CONTENT ==================== -->
-  <main class="max-w-4xl mx-auto px-4 py-5 space-y-5">
+  <!-- Control Banner (Mode Switch & Autosave Status) -->
+  <div class="controls-banner no-print">
+    <div class="container controls-row">
+      <div class="mode-pills" role="tablist">
+        <button type="button" id="btnModePro" class="mode-pill active pro" onclick="setAppMode('pro')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+          Modo Profesional / Académico
+        </button>
+        <button type="button" id="btnModeQuick" class="mode-pill" onclick="setAppMode('quick')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+          Modo Rápido / Estimado
+        </button>
+      </div>
 
-    <!-- HERO CARD: COSTO EN GRANDE (BLANCO/ROJO) Y VENTA (AZUL) -->
-    <div class="p-5 sm:p-6 rounded-3xl bg-gradient-to-br from-slate-900 via-slate-900 to-instBlue-950 border border-slate-800 shadow-2xl relative overflow-hidden">
-      <!-- Glow ambient light (Rojo arriba, Azul abajo) -->
-      <div class="absolute -top-20 -left-20 w-48 h-48 bg-brand-600/15 rounded-full blur-3xl pointer-events-none"></div>
-      <div class="absolute -bottom-20 -right-20 w-48 h-48 bg-instBlue-600/15 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="status-pill">
+        <span class="status-dot"></span>
+        <span id="saveStatusText">Datos guardados localmente</span>
+        <button type="button" class="btn-reset" onclick="resetCalculator()" title="Restablecer valores originales">Restablecer</button>
+      </div>
+    </div>
 
-      <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 relative z-10">
-        
-        <div class="flex-1">
-          <!-- COSTO EN GRANDE (ROJO Y BLANCO) -->
-          <div class="mb-1 flex items-center gap-2">
-            <span class="text-xs font-bold uppercase tracking-wider text-brand-400 flex items-center gap-1.5">
-              <span class="w-2.5 h-2.5 rounded-full bg-brand-500 animate-pulse"></span>
-              Tu Costo Real de Producción
-            </span>
-            <span class="text-[10px] bg-brand-950/80 text-brand-300 px-2 py-0.5 rounded-full border border-brand-800/60 font-medium">Material + Luz + Desgaste</span>
+    <!-- G-code Import Box -->
+    <div class="container">
+      <div class="gcode-card">
+        <div class="gcode-info">
+          <div class="gcode-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
           </div>
-
-          <!-- Gran número de Costo en Blanco Puro -->
-          <div class="text-4xl sm:text-5xl font-black text-white tracking-tight font-mono my-1">
-            <span id="hero-cost-display">$0</span>
+          <div class="gcode-text">
+            <strong>¿Ya tenés el archivo G-code laminado?</strong>
+            <p id="gcodeStatusText">Arrastrá tu archivo o seleccionalo. Detecta tiempo y gramos exactos de Cura, Bambu Studio, OrcaSlicer y PrusaSlicer.</p>
           </div>
+        </div>
+        <div class="gcode-actions">
+          <label class="gcode-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+            Importar G-code
+            <input type="file" id="gcodeFileInput" accept=".gcode,.gco,.bgcode,.txt" onchange="handleGcodeUpload(this.files[0])">
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
 
-          <!-- Human summary (weight & time) -->
-          <p class="text-xs text-slate-300 mt-2 flex items-center flex-wrap gap-2">
-            <span class="flex items-center gap-1 text-white">
-              ⚖️ <strong id="summary-weight" class="font-bold text-white">0 g</strong> de material
-            </span>
-            <span class="text-slate-600">•</span>
-            <span class="flex items-center gap-1 text-white">
-              ⏱️ <strong id="summary-time" class="font-bold text-white">0h</strong> de impresión
-            </span>
-            <span class="text-slate-600">•</span>
-            <span class="text-white text-[11px] bg-brand-950/70 px-2 py-0.5 rounded border border-brand-700/60 font-semibold">Sin pintura</span>
-          </p>
+  <!-- Print Letterhead for Official Budget Report -->
+  <div class="container print-only">
+    <div class="print-header">
+      <div class="print-logo-text">
+        <h2>INSTITUTO DE EDUCACIÓN SUPERIOR — ISES</h2>
+        <p>Laboratorio de Fabricación Digital & Prototipado 3D</p>
+        <p style="font-weight: 700; color: #dc2626; margin-top: 4px;">PRESUPUESTO TÉCNICO OFICIAL DE IMPRESIÓN 3D</p>
+      </div>
+      <div class="print-meta">
+        <div><strong>Fecha:</strong> <span id="printDate"></span></div>
+        <div><strong>Presupuesto N°:</strong> <span id="printId"></span></div>
+        <div><strong>Validez:</strong> 7 días corridos</div>
+        <div><strong>Tecnología:</strong> FDM (Modelado por Deposición Fundida)</div>
+      </div>
+    </div>
+  </div>
 
-          <!-- SUGERENCIA DE VENTA (AZUL INSTITUCIONAL CON BLANCO) -->
-          <div class="mt-4 p-3.5 rounded-2xl bg-instBlue-950/60 border border-instBlue-600/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-inner">
-            <div>
-              <span class="text-[11px] font-bold uppercase tracking-wider text-instBlue-400 block mb-0.5 flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-instBlue-400"></span>
-                Venta Sugerida al Cliente (Ganancia x2.5):
-              </span>
-              <div class="text-xl sm:text-2xl font-black font-mono text-white">
-                <span id="price-min-display">$0</span> <span class="text-instBlue-400 font-normal text-sm">a</span> <span id="price-max-display" class="text-white">$0</span>
+  <!-- Main Calculator Grid -->
+  <main class="container main-grid">
+
+    <!-- Left Column: Form & Accordions -->
+    <div class="calculator-form-col">
+      <form id="calcForm" oninput="runCalculation()" onchange="runCalculation()">
+
+        <!-- Step 1: Producción y Planificación -->
+        <details class="step-card" open>
+          <summary class="step-header">
+            <div class="step-title-wrap">
+              <span class="step-num">1</span>
+              <div>
+                <div class="step-title">Trabajo, Cantidad y Producción</div>
+                <div class="step-subtitle">Definí el tipo de pieza, escala del pedido y tiempo de máquina</div>
               </div>
             </div>
-            <div class="sm:text-right pt-2 sm:pt-0 border-t sm:border-t-0 border-instBlue-800/60">
-              <span class="text-[10px] text-instBlue-300/80 block uppercase tracking-wider font-semibold">Tu Ganancia Neta:</span>
-              <span id="hero-profit-display" class="text-base sm:text-lg font-bold font-mono text-brand-400">+$0</span>
+            <span class="step-chevron">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </span>
+          </summary>
+          <div class="step-body">
+            <div class="field-row cols-2">
+              <div class="field">
+                <label for="projectName">Nombre del Proyecto / Pieza</label>
+                <input type="text" id="projectName" value="Prototipo Institucional ISES" placeholder="Ej: Carcasa Sensores IoT">
+              </div>
+              <div class="field pro-only">
+                <label for="projectPreset">Plantilla preconfigurada</label>
+                <select id="projectPreset" onchange="applyPresetTemplate(this.value)">
+                  <option value="custom">Personalizado / Proyecto libre</option>
+                  <option value="keychain" selected>Llaveros / Tokens promocionales</option>
+                  <option value="mech_part">Pieza técnica / Mecanismo funcional</option>
+                  <option value="litho">Litofanía / Cuadro decorativo</option>
+                  <option value="model">Prototipo arquitectónico / Maqueta</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field-row cols-3">
+              <div class="field">
+                <label for="quantity">Cantidad requerida</label>
+                <input type="number" id="quantity" min="1" step="1" value="10">
+                <span class="field-help">Piezas totales a entregar</span>
+              </div>
+              <div class="field">
+                <label for="unitsPerPlate">Piezas por placa / cama</label>
+                <input type="number" id="unitsPerPlate" min="1" step="1" value="5">
+                <span class="field-help">Capacidad de la bandeja</span>
+              </div>
+              <div class="field">
+                <label for="timeBasis">Base del tiempo ingresado</label>
+                <select id="timeBasis">
+                  <option value="plate" selected>Por placa / bandeja</option>
+                  <option value="unit">Por unidad individual</option>
+                  <option value="order">Por el pedido total completo</option>
+                </select>
+                <span class="field-help">Cómo mediste el laminado</span>
+              </div>
+            </div>
+
+            <div class="field-row cols-2">
+              <div class="field">
+                <label for="printHours">Horas de impresión</label>
+                <div class="input-group">
+                  <input type="number" id="printHours" min="0" step="1" value="2" class="has-suffix">
+                  <span class="input-affix suffix">hs</span>
+                </div>
+              </div>
+              <div class="field">
+                <label for="printMinutes">Minutos de impresión</label>
+                <div class="input-group">
+                  <input type="number" id="printMinutes" min="0" max="59" step="1" value="30" class="has-suffix">
+                  <span class="input-affix suffix">min</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="equation-box" id="productionEquation">
+              Cálculo de planificación: 10 unidades ÷ 5 por placa = 2 placas. 2 hs 30 min × 2 = 5 hs de máquina totales.
             </div>
           </div>
-        </div>
+        </details>
 
-        <!-- WhatsApp Action Buttons (ROJO COMO COLOR PRIMARIO) -->
-        <div class="flex sm:flex-col items-stretch gap-2 w-full sm:w-56 flex-shrink-0 pt-1">
-          <button id="btn-copy-whatsapp" type="button" 
-            class="flex-1 py-3.5 px-4 rounded-2xl bg-gradient-to-r from-brand-700 via-brand-600 to-red-500 hover:from-brand-600 hover:to-red-400 active:scale-[0.98] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-brand-950/60 border border-white/20 transition cursor-pointer">
-            <svg class="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0 text-white" fill="currentColor" viewBox="0 0 24 24">
-              <path d="M17.472 14.382c-.301-.15-1.78-.878-2.056-.978-.276-.1-.476-.15-.676.15-.2.301-.776.978-.952 1.179-.175.2-.351.226-.652.075-.301-.15-1.27-.468-2.42-1.493-.895-.798-1.5-1.784-1.676-2.085-.175-.301-.019-.464.132-.614.136-.135.301-.351.452-.527.15-.175.2-.301.301-.501.101-.2.05-.376-.025-.526-.075-.15-.677-1.632-.927-2.235-.244-.588-.492-.508-.676-.518l-.577-.01c-.2 0-.526.075-.802.376-.276.301-1.053 1.029-1.053 2.509 0 1.48 1.078 2.909 1.229 3.11.15.2 2.122 3.24 5.141 4.544.718.31 1.278.496 1.716.635.722.23 1.38.197 1.9.12.58-.087 1.78-.727 2.03-1.43.25-.702.25-1.304.175-1.43-.075-.125-.2-.577-.35zM12 21.82c-1.78 0-3.52-.48-5.04-1.39l-.36-.21-3.74.98 1-3.65-.23-.37A9.77 9.77 0 012.2 12C2.2 6.59 6.6 2.18 12 2.18s9.8 4.41 9.8 9.82-4.4 9.82-9.8 9.82zm0-17.64c-4.3 0-7.8 3.51-7.8 7.82 0 1.54.45 3.03 1.3 4.31l.2.3-.61 2.22 2.27-.6.29.17a7.76 7.76 0 004.35 1.42c4.3 0 7.8-3.51 7.8-7.82s-3.5-7.82-7.8-7.82z"/>
-            </svg>
-            <span id="btn-copy-text">Copiar para WhatsApp</span>
-          </button>
-
-          <button id="btn-open-wa-direct" type="button" title="Abrir chat en WhatsApp"
-            class="py-2.5 px-3 rounded-2xl bg-instBlue-950/80 hover:bg-instBlue-900 border border-instBlue-700/60 text-white font-medium text-xs flex items-center justify-center gap-1.5 transition active:scale-[0.98]">
-            <svg class="w-4 h-4 text-instBlue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
-            <span>Enviar mensaje</span>
-          </button>
-        </div>
-
-      </div>
-
-      <!-- Preview of WhatsApp message with clear "sin pintura" note -->
-      <div class="mt-4 pt-3 border-t border-slate-800">
-        <div class="p-3 rounded-xl bg-slate-950/90 border border-slate-800 text-xs text-slate-200 leading-relaxed font-sans select-all whitespace-pre-wrap" id="whatsapp-preview-box">
-          <!-- Text generated dynamically -->
-        </div>
-      </div>
-    </div>
-
-    <!-- PASO 1: MEDIDAS EN CENTÍMETROS (ROJO EN BADGES, BLANCO EN TEXTO) -->
-    <div class="p-5 rounded-3xl bg-slate-900 border border-slate-800 shadow-lg space-y-3">
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <span class="w-6 h-6 rounded-lg bg-brand-600 text-white font-bold text-xs flex items-center justify-center shadow-md shadow-brand-600/30">1</span>
-          <h2 class="font-bold text-white text-sm sm:text-base">Medidas de la pieza (en centímetros)</h2>
-        </div>
-      </div>
-
-      <!-- Quick Preset Buttons -->
-      <div class="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none text-xs">
-        <span class="text-slate-400 text-[11px] whitespace-nowrap">Ejemplos:</span>
-        <button type="button" class="btn-preset px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-brand-950/60 text-slate-200 hover:text-white border border-slate-700/80 hover:border-brand-600/50 transition whitespace-nowrap" data-x="5" data-y="5" data-z="3" data-geom="0">Llavero (5x5x3)</button>
-        <button type="button" class="btn-preset px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-brand-950/60 text-slate-200 hover:text-white border border-slate-700/80 hover:border-brand-600/50 transition whitespace-nowrap" data-x="10" data-y="10" data-z="15" data-geom="2">Busto 15cm (10x10x15)</button>
-        <button type="button" class="btn-preset px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-brand-950/60 text-slate-200 hover:text-white border border-slate-700/80 hover:border-brand-600/50 transition whitespace-nowrap" data-x="12" data-y="12" data-z="10" data-geom="1">Maceta / Caja (12x12x10)</button>
-        <button type="button" class="btn-preset px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-brand-950/60 text-slate-200 hover:text-white border border-slate-700/80 hover:border-brand-600/50 transition whitespace-nowrap" data-x="18" data-y="18" data-z="20" data-geom="3">Figura grande (18x18x20)</button>
-      </div>
-
-      <!-- Dimension Inputs with Steppers (Borde Rojo al hacer foco) -->
-      <div class="grid grid-cols-3 gap-2.5 sm:gap-4 pt-1">
-        
-        <!-- X: Largo -->
-        <div class="space-y-1">
-          <label for="dim-x" class="text-xs font-semibold text-slate-300 block text-center">
-            Largo (X)
-          </label>
-          <div class="flex items-center bg-slate-950 border border-slate-700 rounded-2xl overflow-hidden focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-500/30">
-            <button type="button" class="btn-step px-2.5 sm:px-3 py-3 text-slate-400 hover:text-white hover:bg-brand-950/60 transition select-none text-base font-bold" data-target="dim-x" data-dir="-1">−</button>
-            <input id="dim-x" type="number" step="0.5" min="0.5" max="100" value="10" 
-              class="w-full bg-transparent px-1 py-2 text-center text-lg sm:text-xl font-mono font-bold text-white focus:outline-none">
-            <button type="button" class="btn-step px-2.5 sm:px-3 py-3 text-slate-400 hover:text-white hover:bg-brand-950/60 transition select-none text-base font-bold" data-target="dim-x" data-dir="1">+</button>
-          </div>
-          <span class="text-[10px] text-slate-400 block text-center">cm</span>
-        </div>
-
-        <!-- Y: Ancho -->
-        <div class="space-y-1">
-          <label for="dim-y" class="text-xs font-semibold text-slate-300 block text-center">
-            Ancho (Y)
-          </label>
-          <div class="flex items-center bg-slate-950 border border-slate-700 rounded-2xl overflow-hidden focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-500/30">
-            <button type="button" class="btn-step px-2.5 sm:px-3 py-3 text-slate-400 hover:text-white hover:bg-brand-950/60 transition select-none text-base font-bold" data-target="dim-y" data-dir="-1">−</button>
-            <input id="dim-y" type="number" step="0.5" min="0.5" max="100" value="10" 
-              class="w-full bg-transparent px-1 py-2 text-center text-lg sm:text-xl font-mono font-bold text-white focus:outline-none">
-            <button type="button" class="btn-step px-2.5 sm:px-3 py-3 text-slate-400 hover:text-white hover:bg-brand-950/60 transition select-none text-base font-bold" data-target="dim-y" data-dir="1">+</button>
-          </div>
-          <span class="text-[10px] text-slate-400 block text-center">cm</span>
-        </div>
-
-        <!-- Z: Alto -->
-        <div class="space-y-1">
-          <label for="dim-z" class="text-xs font-semibold text-slate-300 block text-center">
-            Alto (Z)
-          </label>
-          <div class="flex items-center bg-slate-950 border border-slate-700 rounded-2xl overflow-hidden focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-500/30">
-            <button type="button" class="btn-step px-2.5 sm:px-3 py-3 text-slate-400 hover:text-white hover:bg-brand-950/60 transition select-none text-base font-bold" data-target="dim-z" data-dir="-1">−</button>
-            <input id="dim-z" type="number" step="0.5" min="0.5" max="100" value="15" 
-              class="w-full bg-transparent px-1 py-2 text-center text-lg sm:text-xl font-mono font-bold text-white focus:outline-none">
-            <button type="button" class="btn-step px-2.5 sm:px-3 py-3 text-slate-400 hover:text-white hover:bg-brand-950/60 transition select-none text-base font-bold" data-target="dim-z" data-dir="1">+</button>
-          </div>
-          <span class="text-[10px] text-slate-400 block text-center">cm</span>
-        </div>
-
-      </div>
-    </div>
-
-    <!-- PASO 2: TIPO DE OBJETO (ROJO EN SELECCIÓN ACTIVA) -->
-    <div class="p-5 rounded-3xl bg-slate-900 border border-slate-800 shadow-lg space-y-3">
-      <div class="flex items-center gap-2">
-        <span class="w-6 h-6 rounded-lg bg-brand-600 text-white font-bold text-xs flex items-center justify-center shadow-md shadow-brand-600/30">2</span>
-        <h2 class="font-bold text-white text-sm sm:text-base">¿Qué tipo de pieza vas a imprimir?</h2>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="geometry-cards-container">
-        
-        <!-- Card 0: Hueca / Fina -->
-        <button type="button" data-index="0" class="geom-card text-left p-3.5 rounded-2xl border transition-all flex items-center gap-3 group">
-          <div class="w-10 h-10 rounded-xl bg-slate-800 border border-slate-700 text-white flex items-center justify-center text-xl flex-shrink-0">
-            🏺
-          </div>
-          <div class="flex-1 min-w-0">
-            <h3 class="text-sm font-bold text-white group-hover:text-brand-400">Hueca o Delgada</h3>
-            <p class="text-xs text-slate-400 truncate">Carcasas finas, pantallas, lámparas</p>
-          </div>
-          <div class="geom-check w-5 h-5 rounded-full border border-slate-600 flex items-center justify-center text-transparent">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
-          </div>
-        </button>
-
-        <!-- Card 1: Común / Estándar -->
-        <button type="button" data-index="1" class="geom-card text-left p-3.5 rounded-2xl border transition-all flex items-center gap-3 group">
-          <div class="w-10 h-10 rounded-xl bg-slate-800 border border-slate-700 text-white flex items-center justify-center text-xl flex-shrink-0">
-            📦
-          </div>
-          <div class="flex-1 min-w-0">
-            <h3 class="text-sm font-bold text-white group-hover:text-brand-400">Objeto Común</h3>
-            <p class="text-xs text-slate-400 truncate">Macetas, soportes, cajas, organizador</p>
-          </div>
-          <div class="geom-check w-5 h-5 rounded-full border border-slate-600 flex items-center justify-center text-transparent">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
-          </div>
-        </button>
-
-        <!-- Card 2: Busto / Estatua Compacta -->
-        <button type="button" data-index="2" class="geom-card text-left p-3.5 rounded-2xl border transition-all flex items-center gap-3 group">
-          <div class="w-10 h-10 rounded-xl bg-slate-800 border border-slate-700 text-white flex items-center justify-center text-xl flex-shrink-0">
-            🗿
-          </div>
-          <div class="flex-1 min-w-0">
-            <h3 class="text-sm font-bold text-white group-hover:text-brand-400">Figura / Busto</h3>
-            <p class="text-xs text-slate-400 truncate">Esculturas, muñecos, personajes</p>
-          </div>
-          <div class="geom-check w-5 h-5 rounded-full border border-slate-600 flex items-center justify-center text-transparent">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
-          </div>
-        </button>
-
-        <!-- Card 3: Figura Compleja con Soportes -->
-        <button type="button" data-index="3" class="geom-card text-left p-3.5 rounded-2xl border transition-all flex items-center gap-3 group">
-          <div class="w-10 h-10 rounded-xl bg-slate-800 border border-slate-700 text-white flex items-center justify-center text-xl flex-shrink-0">
-            🐉
-          </div>
-          <div class="flex-1 min-w-0">
-            <h3 class="text-sm font-bold text-white group-hover:text-brand-400">Figura Compleja</h3>
-            <p class="text-xs text-slate-400 truncate">Brazos al aire, alas, muchos soportes</p>
-          </div>
-          <div class="geom-check w-5 h-5 rounded-full border border-slate-600 flex items-center justify-center text-transparent">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
-          </div>
-        </button>
-
-        <!-- Card 4: Pieza Mecánica Robusta (Full width) -->
-        <button type="button" data-index="4" class="geom-card sm:col-span-2 text-left p-3.5 rounded-2xl border transition-all flex items-center gap-3 group">
-          <div class="w-10 h-10 rounded-xl bg-slate-800 border border-slate-700 text-white flex items-center justify-center text-xl flex-shrink-0">
-            ⚙️
-          </div>
-          <div class="flex-1 min-w-0">
-            <h3 class="text-sm font-bold text-white group-hover:text-brand-400">Pieza Mecánica / Resistente</h3>
-            <p class="text-xs text-slate-400">Engranajes, repuestos que soportan fuerza o peso (alto relleno)</p>
-          </div>
-          <div class="geom-check w-5 h-5 rounded-full border border-slate-600 flex items-center justify-center text-transparent">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
-          </div>
-        </button>
-
-      </div>
-    </div>
-
-    <!-- PASO 3: MATERIAL -->
-    <div class="p-5 rounded-3xl bg-slate-900 border border-slate-800 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-      <div class="flex items-center gap-2">
-        <span class="w-6 h-6 rounded-lg bg-brand-600 text-white font-bold text-xs flex items-center justify-center shadow-md shadow-brand-600/30">3</span>
-        <div>
-          <label for="select-material" class="font-bold text-white text-sm sm:text-base block">Material del Filamento</label>
-          <span class="text-xs text-instBlue-400 font-medium" id="mat-price-hint">PLA a $25.000/kg ($25/gramo)</span>
-        </div>
-      </div>
-
-      <div class="relative w-full sm:w-64">
-        <select id="select-material" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-medium text-white focus:outline-none focus:border-brand-500 appearance-none cursor-pointer">
-          <option value="PLA" selected>PLA ($25.000/kg - Común / Deco)</option>
-          <option value="PETG">PETG ($30.000/kg - Fuerte / Exterior)</option>
-          <option value="ABS">ABS / ASA ($30.000/kg - Alta temp)</option>
-          <option value="TPU">TPU ($35.000/kg - Goma Flexible)</option>
-        </select>
-        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-400">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-        </div>
-      </div>
-    </div>
-
-    <!-- SECCIÓN COLAPSABLE: DESGLOSE DE COSTO -->
-    <div class="rounded-3xl bg-slate-900/80 border border-slate-800 overflow-hidden">
-      <button id="btn-toggle-advanced" type="button" class="w-full px-5 py-3.5 text-left text-xs font-semibold text-slate-300 hover:text-white flex items-center justify-between transition">
-        <span class="flex items-center gap-2">
-          <svg class="w-4 h-4 text-instBlue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
-          <span class="font-bold text-white">Desglose de costos (Luz, Filamento, Desgaste)</span>
-        </span>
-        <svg id="arrow-advanced" class="w-4 h-4 text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-      </button>
-
-      <!-- Advanced body (hidden by default) -->
-      <div id="body-advanced" class="hidden px-5 pb-5 pt-2 border-t border-slate-800 space-y-4 text-xs">
-        
-        <!-- Breakdown table -->
-        <div class="p-3.5 rounded-2xl bg-slate-950/90 border border-slate-800 space-y-2 text-slate-300">
-          
-          <div class="flex justify-between items-center py-0.5">
-            <span>Filamento consumido (<span id="bd-grams" class="text-white">0g</span> a <span id="bd-rate-gram" class="text-white font-mono">$25/g</span>):</span>
-            <span id="bd-mat-cost" class="font-mono text-white font-bold">$0</span>
-          </div>
-
-          <div class="flex justify-between items-center py-0.5">
-            <span>Electricidad pura (<span id="bd-hours-elec" class="text-white">0h</span> × 110W a $150/kWh = <span id="bd-elec-rate" class="text-instBlue-400 font-mono">$16.50/h</span>):</span>
-            <span id="bd-elec-cost" class="font-mono text-instBlue-400 font-bold">$0</span>
-          </div>
-
-          <div class="flex justify-between items-center py-0.5">
-            <span>Desgaste de máquina y repuestos (<span id="bd-hours-wear" class="text-white">0h</span> a <span id="bd-wear-rate" class="text-white font-mono">$450/h</span>):</span>
-            <span id="bd-wear-cost" class="font-mono text-white font-bold">$0</span>
-          </div>
-
-          <div class="flex justify-between items-center py-0.5">
-            <span>Arranque y preparación (slicing, cama, limpieza):</span>
-            <span id="bd-fixed-cost" class="font-mono text-white font-bold">$0</span>
-          </div>
-
-          <div class="flex justify-between items-center pt-2 border-t border-slate-800 font-bold text-white">
-            <span class="text-brand-400 font-extrabold uppercase">Costo Total de Producción:</span>
-            <span id="bd-total-cost" class="font-mono text-white text-sm font-black">$0</span>
-          </div>
-
-          <div class="flex justify-between items-center text-instBlue-300 pt-1 font-semibold">
-            <span>Ganancia neta estimada (x2.5 sobre costo):</span>
-            <span id="bd-profit-val" class="font-mono font-bold text-brand-400">+$0</span>
-          </div>
-        </div>
-
-        <!-- Printer speed & safety margin -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-          <div>
-            <label class="font-bold text-white block mb-1">Velocidad de Impresora</label>
-            <select id="select-printer" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none">
-              <option value="standard">Impresora Normal (Ender 3 / Artillery ~13 g/h)</option>
-              <option value="fast" selected>Impresora Rápida / Klipper / CoreXY (Bambu / K1 ~32 g/h)</option>
-            </select>
-          </div>
-          <div>
-            <div class="flex items-center justify-between mb-1">
-              <label class="font-bold text-white">Margen por imprevistos/soportes</label>
-              <span id="label-margin-val" class="font-mono text-brand-400 font-bold">20%</span>
+        <!-- Step 2: Filamentos y Materiales -->
+        <details class="step-card" open>
+          <summary class="step-header">
+            <div class="step-title-wrap">
+              <span class="step-num">2</span>
+              <div>
+                <div class="step-title">Materiales y Filamentos</div>
+                <div class="step-subtitle">Pesos, costos por bobina y cálculo de merma/purga multicolor</div>
+              </div>
             </div>
-            <input id="slider-margin" type="range" min="0" max="40" step="5" value="20" class="w-full h-2 bg-slate-950 rounded-lg appearance-none cursor-pointer accent-brand-500">
+            <span class="step-chevron">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </span>
+          </summary>
+          <div class="step-body">
+            <div id="materialsList" class="dynamic-list">
+              <!-- Material dynamic items will be injected here -->
+            </div>
+            <button type="button" class="btn-add-row pro-only" onclick="addMaterialRow()">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              + Agregar otro filamento / color
+            </button>
           </div>
+        </details>
+
+        <!-- Step 3: Máquina, Energía y Tasa de Fallas -->
+        <details class="step-card" open>
+          <summary class="step-header">
+            <div class="step-title-wrap">
+              <span class="step-num">3</span>
+              <div>
+                <div class="step-title">Máquina, Consumo Eléctrico y Fallas</div>
+                <div class="step-subtitle">Depreciación del equipo, kWh de la red y reserva de seguridad</div>
+              </div>
+            </div>
+            <span class="step-chevron">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </span>
+          </summary>
+          <div class="step-body">
+            <div class="field-row cols-3">
+              <div class="field">
+                <label for="powerWatts">Consumo eléctrico</label>
+                <div class="input-group">
+                  <input type="number" id="powerWatts" min="10" step="5" value="110" class="has-suffix">
+                  <span class="input-affix suffix">W</span>
+                </div>
+                <span class="field-help">Promedio real FDM (80W - 250W)</span>
+              </div>
+              <div class="field">
+                <label for="energyRate">Costo electricidad</label>
+                <div class="input-group">
+                  <span class="input-affix prefix">$</span>
+                  <input type="number" id="energyRate" min="0" step="5" value="150" class="has-prefix has-suffix">
+                  <span class="input-affix suffix">/kWh</span>
+                </div>
+                <span class="field-help">Tarifa energética local</span>
+              </div>
+              <div class="field">
+                <label for="failureRate">Riesgo / Fallas estimadas</label>
+                <div class="input-group">
+                  <input type="number" id="failureRate" min="0" max="50" step="1" value="5" class="has-suffix">
+                  <span class="input-affix suffix">%</span>
+                </div>
+                <span class="field-help">Fondo para reimpresiones</span>
+              </div>
+            </div>
+
+            <div class="field pro-only" style="margin-top: 10px;">
+              <label for="machineMode">Modalidad de costo de máquina</label>
+              <select id="machineMode" onchange="toggleMachineFields()">
+                <option value="hourly" selected>Tarifa horaria directa ($/h fijado)</option>
+                <option value="calculated">Cálculo de amortización técnica rigurosa</option>
+              </select>
+            </div>
+
+            <!-- Direct hourly rate -->
+            <div id="machineHourlySection" style="margin-top: 12px;">
+              <div class="field">
+                <label for="machineHourlyRate">Costo por hora de máquina</label>
+                <div class="input-group">
+                  <span class="input-affix prefix">$</span>
+                  <input type="number" id="machineHourlyRate" min="0" step="50" value="800" class="has-prefix has-suffix">
+                  <span class="input-affix suffix">/h</span>
+                </div>
+                <span class="field-help">Cubre desgaste de boquillas, correas, rodamientos y lubricación</span>
+              </div>
+            </div>
+
+            <!-- Calculated technical amortization fields -->
+            <div id="machineCalcSection" class="pro-only" style="display: none; margin-top: 14px; background: var(--bg-alt); padding: 14px; border-radius: var(--radius-md);">
+              <div class="field-row cols-3">
+                <div class="field">
+                  <label for="printerPrice">Valor de compra</label>
+                  <div class="input-group">
+                    <span class="input-affix prefix">$</span>
+                    <input type="number" id="printerPrice" value="950000" class="has-prefix">
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="residualValue">Valor residual (reventa)</label>
+                  <div class="input-group">
+                    <span class="input-affix prefix">$</span>
+                    <input type="number" id="residualValue" value="200000" class="has-prefix">
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="recoveryMonths">Vida útil (meses)</label>
+                  <input type="number" id="recoveryMonths" value="24" min="1">
+                </div>
+              </div>
+              <div class="field-row cols-3" style="margin-top: 10px;">
+                <div class="field">
+                  <label for="machineHoursDay">Horas operativas/día</label>
+                  <input type="number" id="machineHoursDay" value="14" min="1" max="24">
+                </div>
+                <div class="field">
+                  <label for="machineDaysMonth">Días activos/mes</label>
+                  <input type="number" id="machineDaysMonth" value="26" min="1" max="31">
+                </div>
+                <div class="field">
+                  <label for="maintenanceMonthly">Mantenimiento mensual</label>
+                  <div class="input-group">
+                    <span class="input-affix prefix">$</span>
+                    <input type="number" id="maintenanceMonthly" value="25000" class="has-prefix">
+                  </div>
+                </div>
+              </div>
+              <div style="font-size: 0.75rem; color: var(--blue-800); margin-top: 6px; font-weight: 600;" id="amortizationResultText">
+                Tasa amortizada calculada: $0.00 / hora
+              </div>
+            </div>
+
+          </div>
+        </details>
+
+        <!-- Step 4: Trabajo Humano / Mano de Obra (Pro) -->
+        <details class="step-card pro-only" open>
+          <summary class="step-header">
+            <div class="step-title-wrap">
+              <span class="step-num">4</span>
+              <div>
+                <div class="step-title">Mano de Obra y Operaciones</div>
+                <div class="step-subtitle">Slicing, preparación de cama, retiro de soportes y terminación</div>
+              </div>
+            </div>
+            <span class="step-chevron">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </span>
+          </summary>
+          <div class="step-body">
+            <div id="laborList" class="dynamic-list">
+              <!-- Labor rows injected here -->
+            </div>
+            <button type="button" class="btn-add-row" onclick="addLaborRow()">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              + Agregar tarea operativa
+            </button>
+          </div>
+        </details>
+
+        <!-- Step 5: Accesorios, Empaque y Gastos Fijos (Pro) -->
+        <details class="step-card pro-only" open>
+          <summary class="step-header">
+            <div class="step-title-wrap">
+              <span class="step-num">5</span>
+              <div>
+                <div class="step-title">Insumos, Accesorios y Costos Fijos</div>
+                <div class="step-subtitle">Tornillería, argollas, bolsas y prorrateo de infraestructura</div>
+              </div>
+            </div>
+            <span class="step-chevron">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </span>
+          </summary>
+          <div class="step-body">
+            <div id="extrasList" class="dynamic-list">
+              <!-- Insumos rows injected here -->
+            </div>
+            <button type="button" class="btn-add-row" onclick="addExtraRow()">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              + Agregar accesorio o insumo
+            </button>
+
+            <div style="margin-top: 18px; border-top: 1px solid var(--border-color); padding-top: 14px;">
+              <div class="field-row cols-2">
+                <div class="field">
+                  <label for="overheadMonthly">Gastos fijos mensuales del taller</label>
+                  <div class="input-group">
+                    <span class="input-affix prefix">$</span>
+                    <input type="number" id="overheadMonthly" min="0" step="5000" value="0" class="has-prefix">
+                  </div>
+                  <span class="field-help">Internet, software CAD, alquiler</span>
+                </div>
+                <div class="field">
+                  <label for="billableHoursMonthly">Horas facturables / mes</label>
+                  <input type="number" id="billableHoursMonthly" min="1" step="10" value="200">
+                  <span class="field-help">Base de prorrateo temporal</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <!-- Step 6: Estrategia Comercial y Rentabilidad -->
+        <details class="step-card" open>
+          <summary class="step-header">
+            <div class="step-title-wrap">
+              <span class="step-num">6</span>
+              <div>
+                <div class="step-title">Margen, Comisiones y Rentabilidad</div>
+                <div class="step-subtitle">Determiná el margen deseado, comisiones bancarias y precio final</div>
+              </div>
+            </div>
+            <span class="step-chevron">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </span>
+          </summary>
+          <div class="step-body">
+            <div class="field-row cols-2">
+              <div class="field pro-only">
+                <label for="pricingMethod">Método de fijación</label>
+                <select id="pricingMethod">
+                  <option value="margin" selected>Margen sobre precio final (Recomendado)</option>
+                  <option value="markup">Recargo / Markup sobre el costo puro</option>
+                </select>
+                <span class="field-help">Ver guía técnica para la diferencia</span>
+              </div>
+              <div class="field">
+                <label for="pricingValue" id="pricingValueLabel">Margen deseado</label>
+                <div class="input-group">
+                  <input type="number" id="pricingValue" min="0" max="95" step="1" value="35" class="has-suffix">
+                  <span class="input-affix suffix">%</span>
+                </div>
+                <span class="field-help">Beneficio neto para reinversión</span>
+              </div>
+            </div>
+
+            <div class="field-row cols-2 pro-only">
+              <div class="field">
+                <label for="platformFeePct">Comisión de cobro / pasarela</label>
+                <div class="input-group">
+                  <input type="number" id="platformFeePct" min="0" max="30" step="0.5" value="0" class="has-suffix">
+                  <span class="input-affix suffix">%</span>
+                </div>
+                <span class="field-help">Mercado Pago / Tarjeta (ej: 6.5%)</span>
+              </div>
+              <div class="field">
+                <label for="taxRate">Impuestos / IVA</label>
+                <div class="input-group">
+                  <input type="number" id="taxRate" min="0" max="35" step="1" value="0" class="has-suffix">
+                  <span class="input-affix suffix">%</span>
+                </div>
+                <span class="field-help">Facturación (0% para exento o consumidor final)</span>
+              </div>
+            </div>
+
+            <div class="field-row cols-3 pro-only">
+              <div class="field">
+                <label for="quantityDiscount">Descuento por cantidad</label>
+                <div class="input-group">
+                  <input type="number" id="quantityDiscount" min="0" max="50" step="1" value="0" class="has-suffix">
+                  <span class="input-affix suffix">%</span>
+                </div>
+              </div>
+              <div class="field">
+                <label for="urgencySurcharge">Recargo por urgencia</label>
+                <div class="input-group">
+                  <input type="number" id="urgencySurcharge" min="0" max="100" step="5" value="0" class="has-suffix">
+                  <span class="input-affix suffix">%</span>
+                </div>
+              </div>
+              <div class="field">
+                <label for="minimumOrder">Pedido mínimo</label>
+                <div class="input-group">
+                  <span class="input-affix prefix">$</span>
+                  <input type="number" id="minimumOrder" min="0" step="500" value="0" class="has-prefix">
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </details>
+
+      </form>
+    </div>
+
+    <!-- Right Column: Sticky Results Dashboard -->
+    <div class="calculator-results-col">
+      <div class="sticky-panel">
+
+        <div class="results-card">
+          <!-- Price Hero Banner -->
+          <div class="price-hero">
+            <div class="price-hero-label">Precio Sugerido del Pedido</div>
+            <div class="price-hero-val" id="resTotalPrice">$ 0</div>
+            <div class="price-hero-sub">
+              <span id="resUnitPrice">$ 0 por unidad</span>
+              <span class="margin-badge" id="resMarginBadge">Margen: 35.0%</span>
+            </div>
+          </div>
+
+          <!-- 4-KPI Grid -->
+          <div class="kpi-grid">
+            <div class="kpi-cell">
+              <div class="kpi-title">Costo Total</div>
+              <div class="kpi-number" id="resTotalCost">$ 0</div>
+            </div>
+            <div class="kpi-cell">
+              <div class="kpi-title">Costo x Unidad</div>
+              <div class="kpi-number" id="resUnitCost">$ 0</div>
+            </div>
+            <div class="kpi-cell">
+              <div class="kpi-title">Ganancia Estimada</div>
+              <div class="kpi-number green" id="resProfit">$ 0</div>
+            </div>
+            <div class="kpi-cell">
+              <div class="kpi-title">Ganancia / Hora Máq</div>
+              <div class="kpi-number green" id="resProfitPerHour">$ 0 /h</div>
+            </div>
+          </div>
+
+          <!-- Cost Distribution Bar -->
+          <div class="breakdown-section">
+            <div class="breakdown-header">
+              <span>Distribución del Costo</span>
+              <span id="resTotalGrams">0 g</span>
+            </div>
+            <div class="breakdown-bar">
+              <div id="barMat" class="bar-seg mat" style="width: 40%;" title="Material"></div>
+              <div id="barMac" class="bar-seg mac" style="width: 30%;" title="Máquina y Energía"></div>
+              <div id="barLab" class="bar-seg lab" style="width: 20%;" title="Mano de Obra"></div>
+              <div id="barExt" class="bar-seg ext" style="width: 10%;" title="Insumos"></div>
+              <div id="barOvh" class="bar-seg ovh" style="width: 0%;" title="Gastos Fijos"></div>
+            </div>
+            <div class="breakdown-items">
+              <div class="breakdown-row">
+                <span><span class="breakdown-dot" style="background: var(--cat-material);"></span>Material y Fallas</span>
+                <strong id="resCostMat">$ 0</strong>
+              </div>
+              <div class="breakdown-row">
+                <span><span class="breakdown-dot" style="background: var(--cat-machine);"></span>Máquina y Energía</span>
+                <strong id="resCostMac">$ 0</strong>
+              </div>
+              <div class="breakdown-row">
+                <span><span class="breakdown-dot" style="background: var(--cat-labor);"></span>Mano de Obra / Setup</span>
+                <strong id="resCostLab">$ 0</strong>
+              </div>
+              <div class="breakdown-row">
+                <span><span class="breakdown-dot" style="background: var(--cat-extras);"></span>Insumos y Embalaje</span>
+                <strong id="resCostExt">$ 0</strong>
+              </div>
+              <div class="breakdown-row pro-only">
+                <span><span class="breakdown-dot" style="background: var(--cat-overhead);"></span>Gastos Generales Taller</span>
+                <strong id="resCostOvh">$ 0</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3-Tier Pricing -->
+          <div class="tiers-section">
+            <div class="tiers-label">Escenarios de Fijación de Precios</div>
+            <div class="tiers-grid">
+              <div class="tier-box" title="Costo neto de producción sin beneficio (Break-even)">
+                <div class="tier-name">No Perder</div>
+                <div class="tier-val" id="resTierMin">$ 0</div>
+              </div>
+              <div class="tier-box active" title="Precio objetivo con margen planificado">
+                <div class="tier-name">Recomendado</div>
+                <div class="tier-val" id="resTierRec">$ 0</div>
+              </div>
+              <div class="tier-box" title="Precio para trabajos urgentes o alta demanda (+15%)">
+                <div class="tier-name">Premium / Exprés</div>
+                <div class="tier-val" id="resTierPrem">$ 0</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Production Logistics Summary -->
+          <div class="logistics-section">
+            <div class="logistics-row">
+              <span>Producción:</span>
+              <strong id="resLogisticsPlates">0 placas / 0 unidades</strong>
+            </div>
+            <div class="logistics-row">
+              <span>Tiempo de impresión:</span>
+              <strong id="resLogisticsTime">0 hs 0 min</strong>
+            </div>
+            <div class="logistics-row">
+              <span>Filamento total:</span>
+              <strong id="resLogisticsWeight">0 g (0.00 bobinas)</strong>
+            </div>
+            <div class="logistics-row pro-only">
+              <span>Fondo de seguridad (fallas):</span>
+              <strong id="resLogisticsFails">$ 0</strong>
+            </div>
+            <div class="logistics-row pro-only">
+              <span>Descuento máx. sin perder:</span>
+              <strong id="resLogisticsSafeDisc">0.0%</strong>
+            </div>
+          </div>
+
+          <!-- Warning Box -->
+          <div class="calc-warning" id="calcWarningBox"></div>
+
+          <!-- Action Buttons -->
+          <div class="results-actions no-print">
+            <button type="button" class="btn-action btn-whatsapp" onclick="openWhatsAppModal()">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+              Cotización para WhatsApp
+            </button>
+            <button type="button" class="btn-action btn-official-pdf" onclick="window.print()">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+              Imprimir Presupuesto Formal
+            </button>
+            <button type="button" class="btn-action btn-secondary" onclick="copyTechnicalSummary()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+              Copiar Ficha Técnica
+            </button>
+          </div>
+
         </div>
 
       </div>
@@ -420,661 +1743,1084 @@
 
   </main>
 
-  <!-- ==================== STICKY MOBILE BOTTOM BAR ==================== -->
-  <div class="fixed bottom-0 inset-x-0 z-20 md:hidden p-3 bg-slate-950/95 border-t border-slate-800 backdrop-blur-md">
-    <div class="flex items-center justify-between gap-3 max-w-md mx-auto">
-      <div>
-        <div class="flex items-baseline gap-1.5">
-          <span class="text-[10px] text-brand-400 font-bold uppercase">Costo:</span>
-          <span id="mobile-cost-val" class="font-mono font-black text-white text-base">$0</span>
+  <!-- Educational & Technical Guide Section -->
+  <section id="educacion" class="edu-section no-print">
+    <div class="container">
+      <div class="edu-heading">
+        <span>Fundamentos Académicos ISES</span>
+        <h2>Ingeniería Económica en Fabricación Aditiva</h2>
+        <p>Aprender a presupuestar correctamente es tan importante como calibrar la impresora. Fórmulas técnicas aplicadas por nuestro laboratorio.</p>
+      </div>
+
+      <div class="edu-grid">
+        <div class="edu-card">
+          <div class="edu-card-icon">⚖️</div>
+          <h3>Margen vs. Recargo (Markup)</h3>
+          <p>Un recargo del 50% sobre el costo genera un margen real de solo <strong>33.3%</strong>. Si vendés a $150 algo que costó $100, tu ganancia es $50 sobre $150 (33.3%), no el 50%.</p>
+          <div class="edu-formula">
+            Precio = Costo / (1 - MargenDeseado)
+          </div>
         </div>
-        <div class="text-[11px] text-instBlue-400 font-mono font-bold">
-          Venta: <span id="mobile-price-range" class="text-white">$0 - $0</span>
+
+        <div class="edu-card">
+          <div class="edu-card-icon">⚡</div>
+          <h3>Fórmula Probabilística de Fallas</h3>
+          <p>Si tu tasa de fallas es 10%, no podés multiplicar simplemente por 1.10. Cada reimpresión también tiene un 10% de probabilidad de fallar. La fórmula matemáticamente exacta es:</p>
+          <div class="edu-formula">
+            CostoAjustado = Costo / (1 - TasaFalla)
+          </div>
+        </div>
+
+        <div class="edu-card">
+          <div class="edu-card-icon">⚙️</div>
+          <h3>Amortización de Maquinaria</h3>
+          <p>Una máquina no dura para siempre. Debe recuperar su inversión durante su vida útil antes de volverse obsoleta o requerir recambio estructural.</p>
+          <div class="edu-formula">
+            TasaHora = (ValorCompra - Residual) / HorasTotales
+          </div>
+        </div>
+
+        <div class="edu-card">
+          <div class="edu-card-icon">💡</div>
+          <h3>Consumo Eléctrico Real en FDM</h3>
+          <p>Una impresora típica no consume sus Watts de pico continuamente. La resistencia de la cama modula por PWM una vez alcanzada la temperatura (110W promedio a 60°C de cama).</p>
+          <div class="edu-formula">
+            CostoLuz = (Watts / 1000) × Horas × $/kWh
+          </div>
         </div>
       </div>
-      <div class="flex items-center gap-1.5">
-        <button id="btn-mobile-copy" type="button" class="py-2.5 px-3.5 rounded-xl bg-gradient-to-r from-brand-700 to-red-600 active:bg-brand-800 text-white font-bold text-xs flex items-center gap-1.5 shadow-md shadow-brand-950 transition border border-white/20">
-          <svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.301-.15-1.78-.878-2.056-.978-.276-.1-.476-.15-.676.15-.2.301-.776.978-.952 1.179-.175.2-.351.226-.652.075-.301-.15-1.27-.468-2.42-1.493-.895-.798-1.5-1.784-1.676-2.085-.175-.301-.019-.464.132-.614.136-.135.301-.351.452-.527.15-.175.2-.301.301-.501.101-.2.05-.376-.025-.526-.075-.15-.677-1.632-.927-2.235-.244-.588-.492-.508-.676-.518l-.577-.01c-.2 0-.526.075-.802.376-.276.301-1.053 1.029-1.053 2.509 0 1.48 1.078 2.909 1.229 3.11.15.2 2.122 3.24 5.141 4.544.718.31 1.278.496 1.716.635.722.23 1.38.197 1.9.12.58-.087 1.78-.727 2.03-1.43.25-.702.25-1.304.175-1.43-.075-.125-.2-.577-.35zM12 21.82c-1.78 0-3.52-.48-5.04-1.39l-.36-.21-3.74.98 1-3.65-.23-.37A9.77 9.77 0 012.2 12C2.2 6.59 6.6 2.18 12 2.18s9.8 4.41 9.8 9.82-4.4 9.82-9.8 9.82zm0-17.64c-4.3 0-7.8 3.51-7.8 7.82 0 1.54.45 3.03 1.3 4.31l.2.3-.61 2.22 2.27-.6.29.17a7.76 7.76 0 004.35 1.42c4.3 0 7.8-3.51 7.8-7.82s-3.5-7.82-7.8-7.82z"/></svg>
-          <span>Copiar</span>
+    </div>
+  </section>
+
+  <!-- Print Technical Conditions (Print Only) -->
+  <div class="container print-only">
+    <div class="print-terms">
+      <strong>Condiciones Generales del Servicio — ISES Laboratorio 3D:</strong>
+      <ol style="margin-top: 6px; padding-left: 18px; line-height: 1.4;">
+        <li><strong>Tecnología y Acabado:</strong> Las piezas son fabricadas mediante tecnología FDM (adición capa por capa de termoplástico). Se entregan en su acabado natural de fabricación, limpias de soportes mecánicos, <strong>sin pintura ni tratamiento químico superficial</strong> salvo especificación contraria por escrito.</li>
+        <li><strong>Tolerancias dimensionales:</strong> Tolerancia estándar FDM de ±0.2 mm o ±0.3% según geometría y contracción térmica del polímero.</li>
+        <li><strong>Plazo y Validez:</strong> Este presupuesto tiene una validez de 7 días corridos desde su emisión. Los tiempos de entrega inician una vez confirmado el pedido y recibida la seña correspondiente.</li>
+        <li><strong>Garantía:</strong> Reposición sin cargo ante cualquier defecto de laminación o falla estructural comprobable dentro de las 48 hs de retiro.</li>
+      </ol>
+      <div style="margin-top: 40px; display: flex; justify-content: space-between;">
+        <div style="border-top: 1px solid #000; width: 200px; text-align: center; padding-top: 4px; font-size: 8pt;">Firma / Responsable ISES</div>
+        <div style="border-top: 1px solid #000; width: 200px; text-align: center; padding-top: 4px; font-size: 8pt;">Conformidad del Solicitante</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal for WhatsApp Quote -->
+  <div class="modal-overlay" id="whatsappModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Cotización Formateada para WhatsApp</h3>
+        <button type="button" class="btn-close-modal" onclick="closeWhatsAppModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="field" style="margin-bottom: 12px;">
+          <label for="waClientName">Nombre del Cliente / Destinatario:</label>
+          <input type="text" id="waClientName" value="Cliente" placeholder="Ej: Juan Pérez" oninput="updateWhatsAppText()">
+        </div>
+        <div class="whatsapp-preview-box" id="waPreviewText"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-action btn-secondary" style="width: auto;" onclick="copyWhatsAppToClipboard()">
+          Copiar Texto
         </button>
-        <button id="btn-mobile-wa-direct" type="button" class="p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white active:bg-slate-800 transition">
-          <svg class="w-4 h-4 text-instBlue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+        <button type="button" class="btn-action btn-whatsapp" style="width: auto;" onclick="openDirectWhatsApp()">
+          Abrir en WhatsApp Web
         </button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== MODAL: CONFIGURACIÓN DE TARIFAS Y LUZ ==================== -->
-  <div id="modal-settings" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-sm hidden opacity-0 transition-opacity duration-200">
-    <div class="w-full max-w-lg bg-slate-900 border border-slate-700 rounded-3xl shadow-2xl p-6 space-y-4 max-h-[90vh] overflow-y-auto custom-scroll">
-      
-      <!-- Modal Header -->
-      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
-        <div>
-          <h3 class="font-extrabold text-white text-base">Tarifas de Luz, Material y Taller</h3>
-          <p class="text-xs text-slate-300">Tus costos reales guardados en tu navegador</p>
-        </div>
-        <button id="btn-close-settings" type="button" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
-      </div>
+  <!-- Toast Notification -->
+  <div class="toast" id="toastBox">Notificación</div>
 
-      <!-- Config Form -->
-      <div class="space-y-4 text-xs">
-
-        <!-- SECCIÓN LUZ & ELECTRICIDAD (AZUL Y BLANCO) -->
-        <div class="p-3.5 rounded-2xl bg-instBlue-950/70 border border-instBlue-800/60 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span class="font-bold text-instBlue-300 flex items-center gap-1.5">
-              ⚡ Cálculo Exacto de Electricidad
-            </span>
-            <span id="label-elec-per-hour" class="text-white font-mono font-bold bg-instBlue-900/80 px-2 py-0.5 rounded border border-instBlue-600/50">$16.50 / hora</span>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label class="text-slate-300 block mb-1 font-medium">Costo kWh de Luz ($)</label>
-              <input id="cfg-kwh-price" type="number" step="10" value="150" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-white font-mono focus:border-brand-500 focus:outline-none">
-              <span class="text-[10px] text-slate-400">Tu factura de luz</span>
-            </div>
-            <div>
-              <label class="text-slate-300 block mb-1 font-medium">Consumo Impresora (Watts)</label>
-              <input id="cfg-printer-watts" type="number" step="10" value="110" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-white font-mono focus:border-brand-500 focus:outline-none">
-              <span class="text-[10px] text-slate-400">110W promedio</span>
-            </div>
-          </div>
-
-          <div>
-            <label class="text-slate-300 block mb-1 font-medium">Desgaste de Máquina y Repuestos ($/hora)</label>
-            <input id="cfg-machine-wear" type="number" step="50" value="450" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-white font-mono focus:border-brand-500 focus:outline-none">
-            <span class="text-[10px] text-slate-400">Amortización, boquillas, lubricante, correas</span>
-          </div>
-        </div>
-
-        <!-- Precios de Filamento -->
-        <div>
-          <label class="font-bold text-white block mb-1.5">Precios de Filamento ($/Kg)</label>
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <span class="text-slate-300 text-[11px]">PLA ($/kg):</span>
-              <input id="cfg-price-pla" type="number" step="500" value="25000" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-white font-mono focus:border-brand-500 focus:outline-none">
-            </div>
-            <div>
-              <span class="text-slate-300 text-[11px]">PETG ($/kg):</span>
-              <input id="cfg-price-petg" type="number" step="500" value="30000" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-white font-mono focus:border-brand-500 focus:outline-none">
-            </div>
-            <div>
-              <span class="text-slate-300 text-[11px]">ABS / ASA ($/kg):</span>
-              <input id="cfg-price-abs" type="number" step="500" value="30000" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-white font-mono focus:border-brand-500 focus:outline-none">
-            </div>
-            <div>
-              <span class="text-slate-300 text-[11px]">TPU Goma ($/kg):</span>
-              <input id="cfg-price-tpu" type="number" step="500" value="35000" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-white font-mono focus:border-brand-500 focus:outline-none">
-            </div>
-          </div>
-        </div>
-
-        <!-- Arranque Fijo y Multiplicador Ganancia -->
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label class="font-bold text-white block mb-1">Costo Fijo Arranque ($)</label>
-            <input id="cfg-fixed-cost" type="number" step="100" value="1500" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-white font-mono focus:border-brand-500 focus:outline-none">
-            <span class="text-[10px] text-slate-400">Slicing y despegue</span>
-          </div>
-          <div>
-            <label class="font-bold text-white block mb-1">Redondeo de Venta</label>
-            <select id="cfg-rounding" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-white focus:outline-none">
-              <option value="none">Sin redondeo</option>
-              <option value="100" selected>Al $100 más cercano</option>
-              <option value="500">Al $500 más cercano</option>
-              <option value="1000">Al $1.000 más cercano</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- Multiplicador Ganancia -->
-        <div>
-          <div class="flex items-center justify-between mb-1">
-            <label class="font-bold text-white">Multiplicador de Ganancia sobre Costo</label>
-            <span id="cfg-mult-label" class="font-mono font-bold text-brand-400">x 2.5</span>
-          </div>
-          <input id="cfg-gain-multiplier" type="range" min="1.5" max="4.0" step="0.1" value="2.5" class="w-full h-2 bg-slate-950 rounded-lg appearance-none cursor-pointer accent-brand-500">
-          <span class="text-[10px] text-slate-400 block">Ejemplo: x2.5 multiplica tu costo de luz, material y desgaste por 2.5 para dar el precio al cliente</span>
-        </div>
-
-      </div>
-
-      <!-- Modal Footer (BOTÓN GUARDAR EN ROJO CON TEXTO BLANCO) -->
-      <div class="flex items-center justify-between pt-3 border-t border-slate-800">
-        <button id="btn-reset-defaults" type="button" class="text-xs text-rose-400 hover:text-rose-300 font-semibold transition">
-          Restablecer
-        </button>
-        <button id="btn-save-settings" type="button" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-bold text-xs transition shadow-lg shadow-brand-950/50 border border-white/20">
-          Guardar Tarifas
-        </button>
-      </div>
-
-    </div>
-  </div>
-
-  <!-- ==================== TOAST NOTIFICATION (ROJO Y BLANCO) ==================== -->
-  <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 bg-brand-600 text-white font-bold px-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-2 text-xs transition-all duration-300 opacity-0 -translate-y-4 pointer-events-none border border-white/20">
-    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-    <span id="toast-message">¡Presupuesto copiado al portapapeles!</span>
-  </div>
-
-  <!-- ==================== JAVASCRIPT ==================== -->
+  <!-- Core Calculator Engine Script -->
   <script>
-    (function () {
-      'use strict';
+'use strict';
 
-      // 1. DATA & CONSTANTS
-      const GEOMETRIES = [
-        { name: "Hueca o Delgada", occ: 0.10, timeMult: 1.1 },
-        { name: "Objeto Común", occ: 0.22, timeMult: 1.0 },
-        { name: "Figura / Busto", occ: 0.16, timeMult: 1.5 },
-        { name: "Figura Compleja", occ: 0.22, timeMult: 1.9 },
-        { name: "Pieza Mecánica / Resistente", occ: 0.55, timeMult: 1.3 }
-      ];
+const STORAGE_KEY = 'ises_3d_calculator_v2';
+let appMode = 'pro'; // 'pro' or 'quick'
+let saveTimeout = null;
+let toastTimeout = null;
+let lastCalc = null;
 
-      const MATERIALS = {
-        PLA:  { name: "PLA", density: 1.24 },
-        PETG: { name: "PETG", density: 1.27 },
-        ABS:  { name: "ABS / ASA", density: 1.05 },
-        TPU:  { name: "TPU", density: 1.21 }
-      };
+// Helper functions
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const byId = id => document.getElementById(id);
+const num = (v, fb = 0) => {
+  const p = parseFloat(v);
+  return Number.isFinite(p) ? p : fb;
+};
+const pos = (v, fb = 0) => Math.max(0, num(v, fb));
+const clamp = (v, min, max) => Math.min(max, Math.max(min, num(v, min)));
+const money = n => '$ ' + Math.round(n).toLocaleString('es-AR');
+const dec = (n, d = 1) => Number(n).toLocaleString('es-AR', { minimumFractionDigits: d, maximumFractionDigits: d });
 
-      const DEFAULT_CONFIG = {
-        currencySymbol: "$",
-        rounding: "100",
-        kwhPrice: 150,
-        printerWatts: 110,
-        machineWearHour: 450,
-        fixedCost: 1500,
-        profitMultiplier: 2.5,
-        filamentPrices: {
-          PLA: 25000,
-          PETG: 30000,
-          ABS: 30000,
-          TPU: 35000
-        },
-        printerSpeeds: {
-          standard: 13,
-          fast: 32
+function formatDuration(hours) {
+  if (!Number.isFinite(hours) || hours <= 0) return '0 min';
+  const totalMinutes = Math.round(hours * 60);
+  const d = Math.floor(totalMinutes / (24 * 60));
+  const h = Math.floor((totalMinutes % (24 * 60)) / 60);
+  const m = totalMinutes % 60;
+  if (d > 0) return d + ' d ' + h + ' hs ' + m + ' min';
+  if (h > 0) return h + ' hs ' + m + ' min';
+  return m + ' min';
+}
+
+// Default Materials & Tasks Data
+const defaultMaterials = [
+  { name: 'PLA ISES — Blanco / Negro', spoolPrice: 25000, spoolWeight: 1000, grams: 25, basis: 'unit', includesWaste: true, waste: 5 }
+];
+
+const defaultLabor = [
+  { name: 'Diseño CAD, verificación y Slicing', minutes: 15, rate: 4500, apply: 'once' },
+  { name: 'Puesta en máquina y calibración', minutes: 5, rate: 3000, apply: 'plate' },
+  { name: 'Retiro de soportes y terminación', minutes: 3, rate: 3000, apply: 'unit' }
+];
+
+const defaultExtras = [
+  { name: 'Argolla metálica reforzada', cost: 80, quantity: 1, apply: 'unit' },
+  { name: 'Bolsita de polipropileno + blister', cost: 40, quantity: 1, apply: 'unit' }
+];
+
+// Presets Template Definitions
+const presets = {
+  keychain: {
+    name: 'Llavero / Token Institucional',
+    quantity: 20,
+    unitsPerPlate: 5,
+    printHours: 2,
+    printMinutes: 15,
+    timeBasis: 'plate',
+    materials: [
+      { name: 'PLA Blanco Institucional', spoolPrice: 25000, spoolWeight: 1000, grams: 12, basis: 'unit', includesWaste: true, waste: 5 },
+      { name: 'PLA Rojo Institucional', spoolPrice: 25000, spoolWeight: 1000, grams: 6, basis: 'unit', includesWaste: true, waste: 5 }
+    ],
+    labor: [
+      { name: 'Slicing y cambio de color', minutes: 15, rate: 4500, apply: 'once' },
+      { name: 'Puesta a punto y despegue', minutes: 5, rate: 3000, apply: 'plate' },
+      { name: 'Colocación de argolla y embolsado', minutes: 2, rate: 3000, apply: 'unit' }
+    ],
+    extras: [
+      { name: 'Argolla sinfín con cadenita', cost: 80, quantity: 1, apply: 'unit' },
+      { name: 'Bolsita cristal individual', cost: 35, quantity: 1, apply: 'unit' }
+    ]
+  },
+  mech_part: {
+    name: 'Pieza Técnica / Mecanismo',
+    quantity: 2,
+    unitsPerPlate: 1,
+    printHours: 4,
+    printMinutes: 45,
+    timeBasis: 'unit',
+    materials: [
+      { name: 'PETG Técnico ISES', spoolPrice: 30000, spoolWeight: 1000, grams: 85, basis: 'unit', includesWaste: true, waste: 5 }
+    ],
+    labor: [
+      { name: 'Preparación de tolerancias y Slicing', minutes: 20, rate: 5000, apply: 'once' },
+      { name: 'Puesta en máquina y monitoreo', minutes: 10, rate: 3000, apply: 'plate' },
+      { name: 'Instalación de insertos térmicos', minutes: 5, rate: 3500, apply: 'unit' }
+    ],
+    extras: [
+      { name: 'Insertos roscados M3 de latón', cost: 150, quantity: 4, apply: 'unit' }
+    ]
+  },
+  litho: {
+    name: 'Litofanía / Cuadro 3D',
+    quantity: 1,
+    unitsPerPlate: 1,
+    printHours: 7,
+    printMinutes: 30,
+    timeBasis: 'unit',
+    materials: [
+      { name: 'PLA Blanco Frío', spoolPrice: 25000, spoolWeight: 1000, grams: 95, basis: 'unit', includesWaste: true, waste: 5 }
+    ],
+    labor: [
+      { name: 'Conversión de imagen y Slicing 0.12mm', minutes: 25, rate: 5000, apply: 'once' },
+      { name: 'Post-procesado y marco', minutes: 10, rate: 3000, apply: 'unit' }
+    ],
+    extras: [
+      { name: 'Base soporte de madera/plástico', cost: 950, quantity: 1, apply: 'unit' }
+    ]
+  },
+  model: {
+    name: 'Prototipo Arquitectónico / Maqueta',
+    quantity: 1,
+    unitsPerPlate: 1,
+    printHours: 12,
+    printMinutes: 0,
+    timeBasis: 'order',
+    materials: [
+      { name: 'PLA Gris Mate Arquitectura', spoolPrice: 28000, spoolWeight: 1000, grams: 280, basis: 'unit', includesWaste: true, waste: 8 }
+    ],
+    labor: [
+      { name: 'Reparación de malla STL y soportes', minutes: 40, rate: 5000, apply: 'once' },
+      { name: 'Retiro minucioso de soportes', minutes: 30, rate: 3500, apply: 'unit' }
+    ],
+    extras: [
+      { name: 'Caja protectora de embalaje', cost: 1800, quantity: 1, apply: 'once' }
+    ]
+  }
+};
+
+// Mode Switcher
+function setAppMode(mode) {
+  appMode = mode;
+  if (mode === 'pro') {
+    document.body.classList.remove('is-quick');
+    document.body.classList.add('is-pro');
+    byId('btnModePro').classList.add('active');
+    byId('btnModeQuick').classList.remove('active');
+  } else {
+    document.body.classList.remove('is-pro');
+    document.body.classList.add('is-quick');
+    byId('btnModeQuick').classList.add('active');
+    byId('btnModePro').classList.remove('active');
+  }
+  runCalculation();
+  scheduleSave();
+}
+
+// Toggle Machine Fields
+function toggleMachineFields() {
+  const isCalc = byId('machineMode').value === 'calculated';
+  byId('machineHourlySection').style.display = isCalc ? 'none' : 'block';
+  byId('machineCalcSection').style.display = isCalc ? 'block' : 'none';
+  runCalculation();
+}
+
+// Dynamic Rows Management
+function addMaterialRow(data = {}) {
+  const container = byId('materialsList');
+  const row = document.createElement('div');
+  row.className = 'dynamic-row';
+  row.dataset.row = 'material';
+
+  const name = data.name || 'PLA ISES';
+  const spoolPrice = data.spoolPrice !== undefined ? data.spoolPrice : 25000;
+  const spoolWeight = data.spoolWeight !== undefined ? data.spoolWeight : 1000;
+  const grams = data.grams !== undefined ? data.grams : 20;
+  const basis = data.basis || 'unit';
+  const includesWaste = data.includesWaste !== undefined ? data.includesWaste : true;
+  const waste = data.waste !== undefined ? data.waste : 5;
+
+  row.innerHTML = `
+    <div class="dynamic-row-header">
+      <span>Filamento / Material</span>
+      <button type="button" class="btn-remove-row" onclick="removeDynamicRow(this)" title="Eliminar fila">&times; Quitar</button>
+    </div>
+    <div class="field-row cols-2">
+      <div class="field">
+        <label>Tipo / Color</label>
+        <input type="text" class="mat-name" value="${name}">
+      </div>
+      <div class="field">
+        <label>Precio bobina</label>
+        <div class="input-group">
+          <span class="input-affix prefix">$</span>
+          <input type="number" class="mat-spool-price has-prefix" min="0" step="1000" value="${spoolPrice}">
+        </div>
+      </div>
+    </div>
+    <div class="field-row cols-3">
+      <div class="field">
+        <label>Peso bobina</label>
+        <div class="input-group">
+          <input type="number" class="mat-spool-weight has-suffix" min="1" step="250" value="${spoolWeight}">
+          <span class="input-affix suffix">g</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>Gramos consumidos</label>
+        <div class="input-group">
+          <input type="number" class="mat-grams has-suffix" min="0" step="1" value="${grams}">
+          <span class="input-affix suffix">g</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>Medido por</label>
+        <select class="mat-basis">
+          <option value="unit" ${basis === 'unit' ? 'selected' : ''}>Por unidad</option>
+          <option value="plate" ${basis === 'plate' ? 'selected' : ''}>Por placa</option>
+          <option value="order" ${basis === 'order' ? 'selected' : ''}>Pedido total</option>
+        </select>
+      </div>
+    </div>
+    <div class="field-row cols-2 pro-only" style="align-items: center; margin-bottom: 0;">
+      <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 0.78rem; cursor: pointer;">
+        <input type="checkbox" class="mat-includes-waste" ${includesWaste ? 'checked' : ''} onchange="toggleWasteInput(this)">
+        Gramos ya contemplan purga y torre (AMS / MMU)
+      </label>
+      <div class="field mat-waste-field" style="display: ${includesWaste ? 'none' : 'block'};">
+        <label>Desperdicio adicional</label>
+        <div class="input-group">
+          <input type="number" class="mat-waste has-suffix" min="0" max="100" step="1" value="${waste}">
+          <span class="input-affix suffix">%</span>
+        </div>
+      </div>
+    </div>
+    <div style="text-align: right; font-size: 0.78rem; color: var(--blue-700); font-weight: 700;" class="mat-row-total">
+      0 g · $ 0
+    </div>
+  `;
+
+  container.appendChild(row);
+  runCalculation();
+}
+
+function toggleWasteInput(checkbox) {
+  const row = checkbox.closest('.dynamic-row');
+  const wasteField = $('.mat-waste-field', row);
+  if (wasteField) {
+    wasteField.style.display = checkbox.checked ? 'none' : 'block';
+  }
+  runCalculation();
+}
+
+function addLaborRow(data = {}) {
+  const container = byId('laborList');
+  const row = document.createElement('div');
+  row.className = 'dynamic-row';
+  row.dataset.row = 'labor';
+
+  const name = data.name || 'Operación técnica';
+  const minutes = data.minutes !== undefined ? data.minutes : 10;
+  const rate = data.rate !== undefined ? data.rate : 3500;
+  const apply = data.apply || 'unit';
+
+  row.innerHTML = `
+    <div class="dynamic-row-header">
+      <span>Tarea Operativa</span>
+      <button type="button" class="btn-remove-row" onclick="removeDynamicRow(this)">&times; Quitar</button>
+    </div>
+    <div class="field-row cols-2">
+      <div class="field">
+        <label>Descripción</label>
+        <input type="text" class="lab-name" value="${name}">
+      </div>
+      <div class="field">
+        <label>Tarifa horaria mano de obra</label>
+        <div class="input-group">
+          <span class="input-affix prefix">$</span>
+          <input type="number" class="lab-rate has-prefix has-suffix" min="0" step="500" value="${rate}">
+          <span class="input-affix suffix">/h</span>
+        </div>
+      </div>
+    </div>
+    <div class="field-row cols-2">
+      <div class="field">
+        <label>Tiempo invertido</label>
+        <div class="input-group">
+          <input type="number" class="lab-minutes has-suffix" min="0" step="1" value="${minutes}">
+          <span class="input-affix suffix">min</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>Aplicar frecuencia</label>
+        <select class="lab-apply">
+          <option value="once" ${apply === 'once' ? 'selected' : ''}>Una sola vez (por pedido)</option>
+          <option value="plate" ${apply === 'plate' ? 'selected' : ''}>Por cada placa / lote</option>
+          <option value="unit" ${apply === 'unit' ? 'selected' : ''}>Por cada unidad</option>
+        </select>
+      </div>
+    </div>
+    <div style="text-align: right; font-size: 0.78rem; color: var(--blue-700); font-weight: 700;" class="lab-row-total">
+      $ 0
+    </div>
+  `;
+  container.appendChild(row);
+  runCalculation();
+}
+
+function addExtraRow(data = {}) {
+  const container = byId('extrasList');
+  const row = document.createElement('div');
+  row.className = 'dynamic-row';
+  row.dataset.row = 'extra';
+
+  const name = data.name || 'Insumo / Empaque';
+  const cost = data.cost !== undefined ? data.cost : 50;
+  const quantity = data.quantity !== undefined ? data.quantity : 1;
+  const apply = data.apply || 'unit';
+
+  row.innerHTML = `
+    <div class="dynamic-row-header">
+      <span>Insumo Físico</span>
+      <button type="button" class="btn-remove-row" onclick="removeDynamicRow(this)">&times; Quitar</button>
+    </div>
+    <div class="field-row cols-2">
+      <div class="field">
+        <label>Detalle</label>
+        <input type="text" class="ext-name" value="${name}">
+      </div>
+      <div class="field">
+        <label>Costo unitario del insumo</label>
+        <div class="input-group">
+          <span class="input-affix prefix">$</span>
+          <input type="number" class="ext-cost has-prefix" min="0" step="10" value="${cost}">
+        </div>
+      </div>
+    </div>
+    <div class="field-row cols-2">
+      <div class="field">
+        <label>Cantidad requerida</label>
+        <input type="number" class="ext-quantity" min="1" step="1" value="${quantity}">
+      </div>
+      <div class="field">
+        <label>Aplicar</label>
+        <select class="ext-apply">
+          <option value="unit" ${apply === 'unit' ? 'selected' : ''}>Por unidad producida</option>
+          <option value="plate" ${apply === 'plate' ? 'selected' : ''}>Por placa</option>
+          <option value="once" ${apply === 'once' ? 'selected' : ''}>Una sola vez por pedido</option>
+        </select>
+      </div>
+    </div>
+    <div style="text-align: right; font-size: 0.78rem; color: var(--blue-700); font-weight: 700;" class="ext-row-total">
+      $ 0
+    </div>
+  `;
+  container.appendChild(row);
+  runCalculation();
+}
+
+function removeDynamicRow(button) {
+  const row = button.closest('.dynamic-row');
+  const parent = row.parentElement;
+  if (parent.children.length > 1 || parent.id !== 'materialsList') {
+    row.remove();
+    runCalculation();
+  } else {
+    showToast('Debe haber al menos un material configurado.');
+  }
+}
+
+function multiplierFor(apply, quantity, plates) {
+  if (apply === 'once') return 1;
+  if (apply === 'plate') return plates;
+  return quantity;
+}
+
+// Apply Presets
+function applyPresetTemplate(presetKey) {
+  if (!presets[presetKey]) return;
+  const p = presets[presetKey];
+  byId('projectName').value = p.name;
+  byId('quantity').value = p.quantity;
+  byId('unitsPerPlate').value = p.unitsPerPlate;
+  byId('printHours').value = p.printHours;
+  byId('printMinutes').value = p.printMinutes;
+  byId('timeBasis').value = p.timeBasis;
+
+  // Clear dynamic lists
+  byId('materialsList').innerHTML = '';
+  byId('laborList').innerHTML = '';
+  byId('extrasList').innerHTML = '';
+
+  p.materials.forEach(m => addMaterialRow(m));
+  p.labor.forEach(l => addLaborRow(l));
+  p.extras.forEach(e => addExtraRow(e));
+
+  showToast('Plantilla aplicada: ' + p.name);
+  runCalculation();
+}
+
+// Main Engine Calculation
+function runCalculation() {
+  const quantity = Math.max(1, Math.floor(pos(byId('quantity').value, 1)));
+  const unitsPerPlate = Math.max(1, Math.floor(pos(byId('unitsPerPlate').value, 1)));
+  const plates = Math.ceil(quantity / unitsPerPlate);
+
+  const enteredHours = pos(byId('printHours').value);
+  const enteredMinutes = pos(byId('printMinutes').value);
+  const enteredTime = enteredHours + (enteredMinutes / 60);
+  const timeBasis = byId('timeBasis').value;
+
+  let totalPrintHours = 0;
+  if (timeBasis === 'order') totalPrintHours = enteredTime;
+  else if (timeBasis === 'unit') totalPrintHours = enteredTime * quantity;
+  else totalPrintHours = enteredTime * plates;
+
+  // Format Equation Preview
+  const unitLabel = quantity === 1 ? 'unidad' : 'unidades';
+  const plateLabel = plates === 1 ? 'placa' : 'placas';
+  const capLabel = unitsPerPlate === 1 ? 'pieza' : 'piezas';
+  let eqText = '';
+  if (timeBasis === 'plate') {
+    eqText = quantity + ' ' + unitLabel + ' ÷ ' + unitsPerPlate + ' ' + capLabel + '/placa = ' + plates + ' ' + plateLabel + '. ' + formatDuration(enteredTime) + ' por placa × ' + plates + ' = ' + formatDuration(totalPrintHours) + ' de máquina en total.';
+  } else if (timeBasis === 'unit') {
+    eqText = quantity + ' ' + unitLabel + ' requieren ' + plates + ' ' + plateLabel + '. ' + formatDuration(enteredTime) + ' por pieza × ' + quantity + ' = ' + formatDuration(totalPrintHours) + ' de máquina.';
+  } else {
+    eqText = quantity + ' ' + unitLabel + ' en ' + plates + ' ' + plateLabel + '. Tiempo total de máquina ingresado: ' + formatDuration(totalPrintHours) + '.';
+  }
+  byId('productionEquation').textContent = eqText;
+
+  const warnings = [];
+  if (timeBasis === 'plate' && quantity % unitsPerPlate !== 0 && quantity > unitsPerPlate) {
+    warnings.push('La última placa no está completa: se calculó como placa entera para asegurar tiempo y costos de máquina reales.');
+  }
+
+  // Materials Cost
+  let totalGrams = 0;
+  let equivalentSpools = 0;
+  let materialBaseCost = 0;
+
+  $$('#materialsList [data-row="material"]').forEach(row => {
+    const gramsInput = pos($('.mat-grams', row).value);
+    const basis = $('.mat-basis', row).value;
+    const includesWaste = $('.mat-includes-waste', row)?.checked ?? true;
+    const wasteRate = pos($('.mat-waste', row)?.value || 0) / 100;
+
+    let rowGrams = 0;
+    if (basis === 'order') rowGrams = gramsInput;
+    else if (basis === 'plate') rowGrams = gramsInput * (quantity / unitsPerPlate);
+    else rowGrams = gramsInput * quantity;
+
+    if (!includesWaste) rowGrams *= (1 + wasteRate);
+
+    const spoolWeight = Math.max(1, pos($('.mat-spool-weight', row).value, 1000));
+    const spoolPrice = pos($('.mat-spool-price', row).value);
+    const rowCost = (rowGrams * spoolPrice) / spoolWeight;
+
+    totalGrams += rowGrams;
+    equivalentSpools += rowGrams / spoolWeight;
+    materialBaseCost += rowCost;
+
+    const totalLabel = $('.mat-row-total', row);
+    if (totalLabel) totalLabel.textContent = dec(rowGrams, 1) + ' g · ' + money(rowCost);
+  });
+
+  // Machine & Energy Cost
+  const powerWatts = pos(byId('powerWatts').value);
+  const energyRate = pos(byId('energyRate').value);
+  const energyCost = (powerWatts / 1000) * totalPrintHours * energyRate;
+
+  let machineHourlyRate = pos(byId('machineHourlyRate').value);
+  if (byId('machineMode').value === 'calculated') {
+    const printerPrice = pos(byId('printerPrice').value);
+    const residual = Math.min(printerPrice, pos(byId('residualValue').value));
+    const recoveryMonths = Math.max(1, pos(byId('recoveryMonths').value, 24));
+    const productiveHoursMonth = Math.max(0.01,
+      pos(byId('machineHoursDay').value, 14) *
+      pos(byId('machineDaysMonth').value, 26) * 0.85
+    );
+    const depreciationHourly = (printerPrice - residual) / (recoveryMonths * productiveHoursMonth);
+    const maintenanceHourly = pos(byId('maintenanceMonthly').value) / productiveHoursMonth;
+    machineHourlyRate = depreciationHourly + maintenanceHourly;
+    byId('amortizationResultText').textContent = 'Tasa amortizada calculada: ' + money(machineHourlyRate) + '/hora (Depreciación: ' + money(depreciationHourly) + ' + Mant: ' + money(maintenanceHourly) + ')';
+  }
+  const machineCost = machineHourlyRate * totalPrintHours;
+
+  // Risk / Failure reserve
+  const failureRate = clamp(byId('failureRate').value, 0, 80) / 100;
+  const repeatableProdCost = materialBaseCost + energyCost + machineCost;
+  const adjustedProdCost = repeatableProdCost / (1 - failureRate);
+  const failureReserve = adjustedProdCost - repeatableProdCost;
+
+  const failureMatShare = repeatableProdCost > 0 ? failureReserve * (materialBaseCost / repeatableProdCost) : 0;
+  const failureMacShare = failureReserve - failureMatShare;
+
+  // Labor Cost
+  let laborCost = 0;
+  $$('#laborList [data-row="labor"]').forEach(row => {
+    const mult = multiplierFor($('.lab-apply', row).value, quantity, plates);
+    const mins = pos($('.lab-minutes', row).value);
+    const rate = pos($('.lab-rate', row).value);
+    const rowCost = (mins / 60) * rate * mult;
+    laborCost += rowCost;
+    const totalLabel = $('.lab-row-total', row);
+    if (totalLabel) totalLabel.textContent = money(rowCost);
+  });
+
+  // Extras / Accessories Cost
+  let extrasCost = 0;
+  $$('#extrasList [data-row="extra"]').forEach(row => {
+    const mult = multiplierFor($('.ext-apply', row).value, quantity, plates);
+    const cost = pos($('.ext-cost', row).value);
+    const qty = pos($('.ext-quantity', row).value);
+    const rowCost = cost * qty * mult;
+    extrasCost += rowCost;
+    const totalLabel = $('.ext-row-total', row);
+    if (totalLabel) totalLabel.textContent = money(rowCost);
+  });
+
+  // Overheads (Gastos Fijos)
+  const billableHours = Math.max(1, pos(byId('billableHoursMonthly').value, 200));
+  const overheadCost = (pos(byId('overheadMonthly').value) / billableHours) * totalPrintHours;
+
+  // Total Production Cost
+  const totalCost = adjustedProdCost + laborCost + extrasCost + overheadCost;
+
+  // Commercial Pricing & Economics
+  const feePct = clamp(byId('platformFeePct').value, 0, 80) / 100;
+  const pricingVal = clamp(byId('pricingValue').value, 0, 500) / 100;
+  const pricingMethod = byId('pricingMethod').value;
+
+  let targetNetPrice = 0;
+  if (pricingMethod === 'margin') {
+    const denom = 1 - feePct - pricingVal;
+    if (denom <= 0.001) {
+      targetNetPrice = totalCost * 2;
+      warnings.push('La suma de margen (%) y comisiones (%) debe ser menor a 100%.');
+    } else {
+      targetNetPrice = totalCost / denom;
+    }
+  } else {
+    const denom = 1 - feePct;
+    targetNetPrice = denom > 0.001 ? (totalCost * (1 + pricingVal)) / denom : totalCost * (1 + pricingVal);
+  }
+
+  const urgency = pos(byId('urgencySurcharge').value) / 100;
+  const discount = clamp(byId('quantityDiscount').value, 0, 90) / 100;
+  const minimumOrder = pos(byId('minimumOrder').value);
+
+  let netSalePrice = targetNetPrice * (1 + urgency) * (1 - discount);
+  netSalePrice = Math.max(netSalePrice, minimumOrder);
+
+  const taxRate = pos(byId('taxRate').value) / 100;
+  const taxAmount = netSalePrice * taxRate;
+  const finalPrice = netSalePrice + taxAmount;
+
+  const feesAmount = netSalePrice * feePct;
+  const profit = netSalePrice - feesAmount - totalCost;
+  const actualMargin = netSalePrice > 0 ? (profit / netSalePrice) * 100 : 0;
+
+  // Price Tiers
+  const breakEvenNet = feePct < 0.999 ? totalCost / (1 - feePct) : totalCost;
+  const minimumPrice = breakEvenNet * (1 + taxRate);
+  const premiumPrice = finalPrice * 1.15;
+  const safeDiscount = targetNetPrice > 0 ? Math.max(0, (1 - breakEvenNet / targetNetPrice) * 100) : 0;
+  const profitPerHour = totalPrintHours > 0 ? profit / totalPrintHours : profit;
+
+  // Category Displays
+  const matDisplayed = materialBaseCost + failureMatShare;
+  const macDisplayed = energyCost + machineCost + failureMacShare;
+
+  // Update Breakdown Bar
+  if (totalCost > 0) {
+    byId('barMat').style.width = ((matDisplayed / totalCost) * 100) + '%';
+    byId('barMac').style.width = ((macDisplayed / totalCost) * 100) + '%';
+    byId('barLab').style.width = ((laborCost / totalCost) * 100) + '%';
+    byId('barExt').style.width = ((extrasCost / totalCost) * 100) + '%';
+    byId('barOvh').style.width = ((overheadCost / totalCost) * 100) + '%';
+  }
+
+  // Populate UI Metrics
+  byId('resTotalPrice').textContent = money(finalPrice);
+  byId('resUnitPrice').textContent = money(finalPrice / quantity) + ' por unidad';
+  byId('resMarginBadge').textContent = 'Margen: ' + dec(actualMargin, 1) + '%';
+
+  byId('resTotalCost').textContent = money(totalCost);
+  byId('resUnitCost').textContent = money(totalCost / quantity);
+  byId('resProfit').textContent = money(profit);
+  byId('resProfitPerHour').textContent = money(profitPerHour) + ' /h';
+
+  byId('resCostMat').textContent = money(matDisplayed);
+  byId('resCostMac').textContent = money(macDisplayed);
+  byId('resCostLab').textContent = money(laborCost);
+  byId('resCostExt').textContent = money(extrasCost);
+  byId('resCostOvh').textContent = money(overheadCost);
+
+  byId('resTierMin').textContent = money(minimumPrice);
+  byId('resTierRec').textContent = money(finalPrice);
+  byId('resTierPrem').textContent = money(premiumPrice);
+
+  byId('resLogisticsPlates').textContent = plates + ' ' + plateLabel + ' / ' + quantity + ' ' + unitLabel;
+  byId('resLogisticsTime').textContent = formatDuration(totalPrintHours);
+  byId('resLogisticsWeight').textContent = dec(totalGrams, 1) + ' g (' + dec(equivalentSpools, 2) + ' bobinas)';
+  byId('resTotalGrams').textContent = dec(totalGrams, 1) + ' g filamento';
+  byId('resLogisticsFails').textContent = money(failureReserve);
+  byId('resLogisticsSafeDisc').textContent = dec(safeDiscount, 1) + '%';
+
+  // Warnings
+  const warnBox = byId('calcWarningBox');
+  if (warnings.length > 0) {
+    warnBox.innerHTML = warnings.map(w => '• ' + w).join('<br>');
+    warnBox.classList.add('visible');
+  } else {
+    warnBox.classList.remove('visible');
+  }
+
+  // Save calculation snapshot
+  lastCalc = {
+    projectName: byId('projectName').value || 'Pieza 3D',
+    quantity,
+    unitsPerPlate,
+    plates,
+    totalPrintHours,
+    totalGrams,
+    finalPrice,
+    unitPrice: finalPrice / quantity,
+    totalCost,
+    unitCost: totalCost / quantity,
+    profit,
+    actualMargin,
+    minimumPrice,
+    premiumPrice,
+    materialBaseCost,
+    matDisplayed,
+    macDisplayed,
+    laborCost,
+    extrasCost,
+    overheadCost
+  };
+
+  // Update print meta dates
+  const now = new Date();
+  byId('printDate').textContent = now.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  byId('printId').textContent = 'ISES-' + now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0') + '-' + Math.floor(Math.random() * 899 + 100);
+
+  scheduleSave();
+}
+
+// G-Code Reader
+async function handleGcodeUpload(file) {
+  if (!file) return;
+  const status = byId('gcodeStatusText');
+  if (file.size > 80 * 1024 * 1024) {
+    status.textContent = 'El archivo supera los 80 MB. Se recomienda ingresar horas y gramos manualmente.';
+    showToast('Archivo demasiado pesado para procesar en navegador.');
+    return;
+  }
+  status.textContent = 'Analizando metadatos del laminador en ' + file.name + '...';
+
+  try {
+    const chunkSize = 4 * 1024 * 1024;
+    const first = await file.slice(0, chunkSize).text();
+    const last = file.size > chunkSize ? await file.slice(Math.max(0, file.size - chunkSize)).text() : '';
+    const text = first + '\n' + last;
+
+    let seconds = 0;
+    let slicerName = 'Laminador detectado';
+
+    // 1. Check Cura
+    const curaTime = text.match(/;\s*TIME\s*:\s*(\d+)/i);
+    if (curaTime) {
+      seconds = pos(curaTime[1]);
+      slicerName = 'UltiMaker Cura';
+    }
+
+    // 2. Check PrusaSlicer, OrcaSlicer, Bambu Studio
+    if (!seconds) {
+      const timeMatch = text.match(/;\s*(?:estimated printing time[^=]*|total estimated time[^:=]*)\s*[=:]\s*([^\r\n]+)/i);
+      if (timeMatch) {
+        seconds = parseDurationText(timeMatch[1]);
+        slicerName = 'PrusaSlicer / OrcaSlicer / Bambu';
+      }
+    }
+
+    // 3. Filament Weights
+    const weightMatches = [...text.matchAll(/;\s*(?:total\s+)?filament\s+(?:used|weight)\s*\[g\]\s*[=:]\s*([^\r\n]+)/gi)];
+    let weights = [];
+    if (weightMatches.length > 0) {
+      const raw = weightMatches[weightMatches.length - 1][1];
+      weights = (raw.match(/\d+(?:\.\d+)?/g) || []).map(Number).filter(v => Number.isFinite(v) && v >= 0);
+    }
+
+    if (!weights.length) {
+      // Alternative syntax for Cura: ;Filament used: 12.5m, 37.5g
+      const curaWeight = text.match(/;\s*Filament used\s*:\s*[^,]+,\s*(\d+(?:\.\d+)?)\s*g/i);
+      if (curaWeight) weights = [Number(curaWeight[1])];
+    }
+
+    // Apply detected values
+    if (seconds > 0) {
+      byId('printHours').value = Math.floor(seconds / 3600);
+      byId('printMinutes').value = Math.round((seconds % 3600) / 60);
+      if (byId('printMinutes').value === '60') {
+        byId('printHours').value = Number(byId('printHours').value) + 1;
+        byId('printMinutes').value = 0;
+      }
+      byId('timeBasis').value = 'plate';
+    }
+
+    if (weights.length > 0) {
+      const rows = $$('#materialsList [data-row="material"]');
+      while ($$('#materialsList [data-row="material"]').length < weights.length) {
+        addMaterialRow({ name: 'Filamento Color ' + ($$('#materialsList [data-row="material"]').length + 1), basis: 'plate', includesWaste: true });
+      }
+      $$('#materialsList [data-row="material"]').forEach((row, i) => {
+        if (weights[i] !== undefined) {
+          $('.mat-grams', row).value = weights[i];
+          $('.mat-basis', row).value = 'plate';
+          const chk = $('.mat-includes-waste', row);
+          if (chk) chk.checked = true;
         }
-      };
+      });
+    }
 
-      // 2. STATE
-      let config = loadConfig();
+    const totalDetectedGrams = weights.reduce((a, b) => a + b, 0);
+    status.innerHTML = '<strong style="color: #059669;">✔ ¡Datos leídos con éxito!</strong> Laminador: ' + slicerName + '. Tiempo: ' + formatDuration(seconds / 3600) + '. Filamento: ' + dec(totalDetectedGrams, 1) + ' g.';
+    showToast('Metadatos de G-code importados.');
+    runCalculation();
+  } catch (err) {
+    console.error(err);
+    status.textContent = 'No se pudieron extraer datos automáticos del archivo. Ingresalos manualmente.';
+    showToast('Error al leer el archivo G-code.');
+  }
+}
 
-      let appState = {
-        dimX: 10,
-        dimY: 10,
-        dimZ: 15,
-        geomIndex: 2, // Default: Figura / Busto
-        materialKey: "PLA",
-        printerProfile: "fast",
-        safetyMargin: 20,
-        calculated: null
-      };
+function parseDurationText(str) {
+  if (!str) return 0;
+  const d = pos(str.match(/(\d+(?:\.\d+)?)\s*d/i)?.[1]);
+  const h = pos(str.match(/(\d+(?:\.\d+)?)\s*h/i)?.[1]);
+  const m = pos(str.match(/(\d+(?:\.\d+)?)\s*m(?!s)/i)?.[1]);
+  const s = pos(str.match(/(\d+(?:\.\d+)?)\s*s/i)?.[1]);
+  return (d * 86400) + (h * 3600) + (m * 60) + s;
+}
 
-      function loadConfig() {
-        try {
-          const saved = localStorage.getItem('calcu3d_config_v2');
-          if (saved) return { ...DEFAULT_CONFIG, ...JSON.parse(saved) };
-        } catch (e) {}
-        return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+// Modal WhatsApp
+function openWhatsAppModal() {
+  if (!lastCalc) runCalculation();
+  byId('whatsappModal').classList.add('open');
+  updateWhatsAppText();
+}
+
+function closeWhatsAppModal() {
+  byId('whatsappModal').classList.remove('open');
+}
+
+function updateWhatsAppText() {
+  if (!lastCalc) return;
+  const client = byId('waClientName').value.trim() || 'Estimado/a';
+  const c = lastCalc;
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit' });
+
+  const text = 
+'🏛️ *PRESUPUESTO DE IMPRESIÓN 3D — ISES*\n' +
+'📅 *Fecha:* ' + dateStr + '\n' +
+'👤 *Cliente:* ' + client + '\n' +
+'───────────────────────\n' +
+'📦 *Proyecto:* ' + c.projectName + '\n' +
+'🔢 *Cantidad:* ' + c.quantity + ' unidades\n' +
+'⏱️ *Tiempo estimado:* ' + formatDuration(c.totalPrintHours) + '\n' +
+'⚖️ *Material requerido:* ' + dec(c.totalGrams, 1) + ' g\n\n' +
+'💰 *INVERSIÓN TOTAL:* ' + money(c.finalPrice) + '\n' +
+'🏷️ *Precio unitario:* ' + money(c.unitPrice) + ' c/u\n' +
+'───────────────────────\n' +
+'📌 *Condiciones técnicas del servicio:*\n' +
+'• Tecnología FDM de alta precisión (estándar ISES).\n' +
+'• Piezas entregadas en acabado natural de impresión (*sin pintura ni post-procesado químico*).\n' +
+'• Validez de la cotización: 7 días corridos.\n\n' +
+'_Laboratorio de Fabricación Digital 3D — ISES_';
+
+  byId('waPreviewText').textContent = text;
+}
+
+function copyWhatsAppToClipboard() {
+  const text = byId('waPreviewText').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    showToast('¡Texto copiado para pegar en WhatsApp!');
+  }).catch(() => {
+    showToast('Seleccioná el texto y copialo manualmente.');
+  });
+}
+
+function openDirectWhatsApp() {
+  const text = encodeURIComponent(byId('waPreviewText').textContent);
+  window.open('https://api.whatsapp.com/send?text=' + text, '_blank');
+}
+
+function copyTechnicalSummary() {
+  if (!lastCalc) runCalculation();
+  const c = lastCalc;
+  const summary = 
+'FICHA TÉCNICA Y ECONÓMICA ISES 3D\n' +
+'=================================\n' +
+'Proyecto: ' + c.projectName + '\n' +
+'Piezas: ' + c.quantity + ' (' + c.plates + ' placas)\n' +
+'Tiempo total máquina: ' + formatDuration(c.totalPrintHours) + '\n' +
+'Consumo filamento: ' + dec(c.totalGrams, 1) + ' g\n' +
+'---------------------------------\n' +
+'Costo Puro Producción: ' + money(c.totalCost) + ' (' + money(c.unitCost) + '/u)\n' +
+'Precio Sugerido: ' + money(c.finalPrice) + ' (' + money(c.unitPrice) + '/u)\n' +
+'Beneficio Neto Estimado: ' + money(c.profit) + ' (Margen: ' + dec(c.actualMargin, 1) + '%)\n' +
+'Tier No Perder (Break-even): ' + money(c.minimumPrice) + '\n' +
+'Tier Premium: ' + money(c.premiumPrice) + '\n' +
+'Generado por ISES 3D Pro Calculator.';
+
+  navigator.clipboard.writeText(summary).then(() => {
+    showToast('Ficha técnica copiada al portapapeles.');
+  });
+}
+
+// Toast feedback
+function showToast(msg) {
+  const t = byId('toastBox');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => {
+    t.classList.remove('show');
+  }, 2500);
+}
+
+// LocalStorage State Management
+function scheduleSave() {
+  clearTimeout(saveTimeout);
+  saveTimeout = setTimeout(saveState, 400);
+}
+
+function saveState() {
+  try {
+    const state = {
+      appMode,
+      projectName: byId('projectName').value,
+      projectPreset: byId('projectPreset').value,
+      quantity: byId('quantity').value,
+      unitsPerPlate: byId('unitsPerPlate').value,
+      printHours: byId('printHours').value,
+      printMinutes: byId('printMinutes').value,
+      timeBasis: byId('timeBasis').value,
+      powerWatts: byId('powerWatts').value,
+      energyRate: byId('energyRate').value,
+      failureRate: byId('failureRate').value,
+      machineMode: byId('machineMode').value,
+      machineHourlyRate: byId('machineHourlyRate').value,
+      printerPrice: byId('printerPrice').value,
+      residualValue: byId('residualValue').value,
+      recoveryMonths: byId('recoveryMonths').value,
+      machineHoursDay: byId('machineHoursDay').value,
+      machineDaysMonth: byId('machineDaysMonth').value,
+      maintenanceMonthly: byId('maintenanceMonthly').value,
+      overheadMonthly: byId('overheadMonthly').value,
+      billableHoursMonthly: byId('billableHoursMonthly').value,
+      pricingMethod: byId('pricingMethod').value,
+      pricingValue: byId('pricingValue').value,
+      platformFeePct: byId('platformFeePct').value,
+      taxRate: byId('taxRate').value,
+      quantityDiscount: byId('quantityDiscount').value,
+      urgencySurcharge: byId('urgencySurcharge').value,
+      minimumOrder: byId('minimumOrder').value,
+      materials: $$('#materialsList [data-row="material"]').map(row => ({
+        name: $('.mat-name', row).value,
+        spoolPrice: $('.mat-spool-price', row).value,
+        spoolWeight: $('.mat-spool-weight', row).value,
+        grams: $('.mat-grams', row).value,
+        basis: $('.mat-basis', row).value,
+        includesWaste: $('.mat-includes-waste', row)?.checked ?? true,
+        waste: $('.mat-waste', row)?.value || 5
+      })),
+      labor: $$('#laborList [data-row="labor"]').map(row => ({
+        name: $('.lab-name', row).value,
+        rate: $('.lab-rate', row).value,
+        minutes: $('.lab-minutes', row).value,
+        apply: $('.lab-apply', row).value
+      })),
+      extras: $$('#extrasList [data-row="extra"]').map(row => ({
+        name: $('.ext-name', row).value,
+        cost: $('.ext-cost', row).value,
+        quantity: $('.ext-quantity', row).value,
+        apply: $('.ext-apply', row).value
+      }))
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    byId('saveStatusText').textContent = 'Cambios guardados en navegador';
+  } catch (e) {
+    console.warn('Storage save failed:', e);
+  }
+}
+
+function restoreState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) {
+      initDefaultRows();
+      return;
+    }
+    const state = JSON.parse(raw);
+    if (state.appMode) setAppMode(state.appMode);
+
+    const fields = [
+      'projectName', 'projectPreset', 'quantity', 'unitsPerPlate', 'printHours', 'printMinutes',
+      'timeBasis', 'powerWatts', 'energyRate', 'failureRate', 'machineMode', 'machineHourlyRate',
+      'printerPrice', 'residualValue', 'recoveryMonths', 'machineHoursDay', 'machineDaysMonth',
+      'maintenanceMonthly', 'overheadMonthly', 'billableHoursMonthly', 'pricingMethod',
+      'pricingValue', 'platformFeePct', 'taxRate', 'quantityDiscount', 'urgencySurcharge', 'minimumOrder'
+    ];
+
+    fields.forEach(f => {
+      if (state[f] !== undefined && byId(f)) {
+        byId(f).value = state[f];
       }
+    });
+
+    // Restore dynamic rows
+    byId('materialsList').innerHTML = '';
+    if (state.materials && state.materials.length) {
+      state.materials.forEach(m => addMaterialRow(m));
+    } else {
+      defaultMaterials.forEach(m => addMaterialRow(m));
+    }
+
+    byId('laborList').innerHTML = '';
+    if (state.labor && state.labor.length) {
+      state.labor.forEach(l => addLaborRow(l));
+    } else {
+      defaultLabor.forEach(l => addLaborRow(l));
+    }
+
+    byId('extrasList').innerHTML = '';
+    if (state.extras && state.extras.length) {
+      state.extras.forEach(e => addExtraRow(e));
+    } else {
+      defaultExtras.forEach(e => addExtraRow(e));
+    }
+
+    toggleMachineFields();
+  } catch (err) {
+    console.warn('Failed to restore state:', err);
+    initDefaultRows();
+  }
+}
+
+function initDefaultRows() {
+  byId('materialsList').innerHTML = '';
+  byId('laborList').innerHTML = '';
+  byId('extrasList').innerHTML = '';
+  defaultMaterials.forEach(m => addMaterialRow(m));
+  defaultLabor.forEach(l => addLaborRow(l));
+  defaultExtras.forEach(e => addExtraRow(e));
+  toggleMachineFields();
+}
+
+function resetCalculator() {
+  if (confirm('¿Restablecer todos los campos a sus valores de fábrica?')) {
+    localStorage.removeItem(STORAGE_KEY);
+    byId('projectName').value = 'Prototipo Institucional ISES';
+    byId('quantity').value = 10;
+    byId('unitsPerPlate').value = 5;
+    byId('printHours').value = 2;
+    byId('printMinutes').value = 30;
+    byId('timeBasis').value = 'plate';
+    byId('powerWatts').value = 110;
+    byId('energyRate').value = 150;
+    byId('failureRate').value = 5;
+    byId('machineMode').value = 'hourly';
+    byId('machineHourlyRate').value = 800;
+    byId('pricingValue').value = 35;
+    byId('platformFeePct').value = 0;
+    byId('taxRate').value = 0;
+    byId('quantityDiscount').value = 0;
+    byId('urgencySurcharge').value = 0;
+    byId('minimumOrder').value = 0;
+    byId('overheadMonthly').value = 0;
+    initDefaultRows();
+    runCalculation();
+    showToast('Calculadora restablecida.');
+  }
+}
+
+// Initial boot
+window.addEventListener('DOMContentLoaded', () => {
+  restoreState();
+  runCalculation();
+});
 
-      function saveConfig() {
-        try {
-          localStorage.setItem('calcu3d_config_v2', JSON.stringify(config));
-        } catch (e) {}
-      }
-
-      function getElectricityPerHour() {
-        const kw = (config.printerWatts || 110) / 1000;
-        return kw * (config.kwhPrice || 150);
-      }
-
-      // 3. CORE CALCULATION FORMULAS
-      function calculateQuote() {
-        const x = Math.max(0.1, Number(appState.dimX) || 1);
-        const y = Math.max(0.1, Number(appState.dimY) || 1);
-        const z = Math.max(0.1, Number(appState.dimZ) || 1);
-
-        const geom = GEOMETRIES[appState.geomIndex] || GEOMETRIES[0];
-        const mat = MATERIALS[appState.materialKey] || MATERIALS.PLA;
-        const speed = appState.printerProfile === 'fast' 
-          ? (config.printerSpeeds.fast || 32) 
-          : (config.printerSpeeds.standard || 13);
-        const priceKg = config.filamentPrices[appState.materialKey] || 25000;
-
-        const volumenCaja = x * y * z;
-        const volumenRealEst = volumenCaja * geom.occ;
-        const pesoGramos = volumenRealEst * mat.density;
-
-        const horasBase = pesoGramos / speed;
-        const tiempoTotalHoras = horasBase * geom.timeMult;
-
-        const costoMaterial = (pesoGramos / 1000) * priceKg;
-        
-        const elecPerHour = getElectricityPerHour();
-        const wearPerHour = Number(config.machineWearHour) || 450;
-        const costoElec = tiempoTotalHoras * elecPerHour;
-        const costoWear = tiempoTotalHoras * wearPerHour;
-        const costoMaquina = costoElec + costoWear;
-
-        const costoFijo = config.fixedCost;
-        const costoOperativo = costoMaterial + costoMaquina + costoFijo;
-
-        const precioSugeridoMin = costoOperativo * config.profitMultiplier;
-        const precioSugeridoMax = precioSugeridoMin * (1 + (appState.safetyMargin / 100));
-        const profitMin = precioSugeridoMin - costoOperativo;
-
-        return {
-          volumenCaja,
-          volumenRealEst,
-          pesoGramos,
-          tiempoTotalHoras,
-          costoMaterial,
-          costoElec,
-          costoWear,
-          costoMaquina,
-          costoFijo,
-          costoOperativo,
-          precioSugeridoMin,
-          precioSugeridoMax,
-          profitMin,
-          elecPerHour,
-          wearPerHour,
-          priceKg,
-          mat,
-          geom
-        };
-      }
-
-      // 4. FORMATTERS
-      function formatMoney(val) {
-        if (!val || isNaN(val)) return config.currencySymbol + " 0";
-        let num = val;
-        const r = config.rounding || "100";
-        if (r === "100") num = Math.round(val / 100) * 100;
-        else if (r === "500") num = Math.round(val / 500) * 500;
-        else if (r === "1000") num = Math.round(val / 1000) * 1000;
-        else num = Math.round(val);
-
-        return config.currencySymbol + " " + num.toLocaleString('es-AR');
-      }
-
-      function formatTime(decimalHours) {
-        if (!decimalHours || decimalHours <= 0) return "0h";
-        const totalMinutes = Math.round(decimalHours * 60);
-        const hours = Math.floor(totalMinutes / 60);
-        const mins = totalMinutes % 60;
-        if (hours === 0) return `${mins}m`;
-        if (mins === 0) return `${hours}h`;
-        return `${hours}h ${mins}m`;
-      }
-
-      // 5. DOM ELEMENTS
-      const inputX = document.getElementById('dim-x');
-      const inputY = document.getElementById('dim-y');
-      const inputZ = document.getElementById('dim-z');
-      const selectMaterial = document.getElementById('select-material');
-      const selectPrinter = document.getElementById('select-printer');
-      const sliderMargin = document.getElementById('slider-margin');
-      const labelMarginVal = document.getElementById('label-margin-val');
-      const matPriceHint = document.getElementById('mat-price-hint');
-
-      const heroCostDisplay = document.getElementById('hero-cost-display');
-      const heroProfitDisplay = document.getElementById('hero-profit-display');
-      const priceMinDisplay = document.getElementById('price-min-display');
-      const priceMaxDisplay = document.getElementById('price-max-display');
-      const summaryWeight = document.getElementById('summary-weight');
-      const summaryTime = document.getElementById('summary-time');
-      const whatsappPreviewBox = document.getElementById('whatsapp-preview-box');
-
-      const mobileCostVal = document.getElementById('mobile-cost-val');
-      const mobilePriceRange = document.getElementById('mobile-price-range');
-
-      const btnCopyWhatsapp = document.getElementById('btn-copy-whatsapp');
-      const btnMobileCopy = document.getElementById('btn-mobile-copy');
-      const btnCopyText = document.getElementById('btn-copy-text');
-      const btnOpenWaDirect = document.getElementById('btn-open-wa-direct');
-      const btnMobileWaDirect = document.getElementById('btn-mobile-wa-direct');
-
-      // Collapsible advanced
-      const btnToggleAdvanced = document.getElementById('btn-toggle-advanced');
-      const bodyAdvanced = document.getElementById('body-advanced');
-      const arrowAdvanced = document.getElementById('arrow-advanced');
-
-      // Breakdown DOM
-      const bdGrams = document.getElementById('bd-grams');
-      const bdRateGram = document.getElementById('bd-rate-gram');
-      const bdMatCost = document.getElementById('bd-mat-cost');
-      const bdHoursElec = document.getElementById('bd-hours-elec');
-      const bdElecRate = document.getElementById('bd-elec-rate');
-      const bdElecCost = document.getElementById('bd-elec-cost');
-      const bdHoursWear = document.getElementById('bd-hours-wear');
-      const bdWearRate = document.getElementById('bd-wear-rate');
-      const bdWearCost = document.getElementById('bd-wear-cost');
-      const bdFixedCost = document.getElementById('bd-fixed-cost');
-      const bdTotalCost = document.getElementById('bd-total-cost');
-      const bdProfitVal = document.getElementById('bd-profit-val');
-
-      // Settings modal
-      const modalSettings = document.getElementById('modal-settings');
-      const btnOpenSettings = document.getElementById('btn-open-settings');
-      const btnCloseSettings = document.getElementById('btn-close-settings');
-      const btnSaveSettings = document.getElementById('btn-save-settings');
-      const btnResetDefaults = document.getElementById('btn-reset-defaults');
-      const labelElecPerHour = document.getElementById('label-elec-per-hour');
-
-      // 6. UI UPDATE
-      function updateUI() {
-        const res = calculateQuote();
-        appState.calculated = res;
-
-        const minStr = formatMoney(res.precioSugeridoMin);
-        const maxStr = formatMoney(res.precioSugeridoMax);
-
-        // Costo en grande (Rojo/Blanco) y Venta Sugerida (Azul/Blanco)
-        if (heroCostDisplay) heroCostDisplay.textContent = formatMoney(res.costoOperativo);
-        if (heroProfitDisplay) heroProfitDisplay.textContent = `+${formatMoney(res.profitMin)}`;
-
-        priceMinDisplay.textContent = minStr;
-        priceMaxDisplay.textContent = maxStr;
-
-        if (mobileCostVal) mobileCostVal.textContent = formatMoney(res.costoOperativo);
-        if (mobilePriceRange) mobilePriceRange.textContent = `${minStr} - ${maxStr}`;
-
-        // Friendly Summary
-        summaryWeight.textContent = res.pesoGramos >= 1000 
-          ? `${(res.pesoGramos / 1000).toFixed(2)} kg` 
-          : `${Math.round(res.pesoGramos)} g`;
-        summaryTime.textContent = formatTime(res.tiempoTotalHoras);
-
-        // Material hint
-        const costPerGram = Math.round(res.priceKg / 1000);
-        matPriceHint.textContent = `${res.mat.name} a $${res.priceKg.toLocaleString('es-AR')}/kg ($${costPerGram}/gramo)`;
-
-        // Breakdown detailed
-        bdGrams.textContent = `${Math.round(res.pesoGramos)}g`;
-        bdRateGram.textContent = `$${costPerGram}/g`;
-        bdMatCost.textContent = formatMoney(res.costoMaterial);
-        
-        bdHoursElec.textContent = formatTime(res.tiempoTotalHoras);
-        bdElecRate.textContent = `$${res.elecPerHour.toFixed(2)}/h`;
-        bdElecCost.textContent = formatMoney(res.costoElec);
-
-        bdHoursWear.textContent = formatTime(res.tiempoTotalHoras);
-        bdWearRate.textContent = `$${res.wearPerHour}/h`;
-        bdWearCost.textContent = formatMoney(res.costoWear);
-
-        bdFixedCost.textContent = formatMoney(res.costoFijo);
-        bdTotalCost.textContent = formatMoney(res.costoOperativo);
-        bdProfitVal.textContent = `+${formatMoney(res.profitMin)}`;
-
-        labelMarginVal.textContent = `${appState.safetyMargin}%`;
-
-        // WhatsApp Text
-        const waMsg = generateWhatsAppText(res);
-        whatsappPreviewBox.textContent = waMsg;
-
-        // Geometry Cards UI
-        updateGeomCardsUI();
-      }
-
-      function updateGeomCardsUI() {
-        const cards = document.querySelectorAll('.geom-card');
-        cards.forEach((card, idx) => {
-          const isSelected = idx === appState.geomIndex;
-          const check = card.querySelector('.geom-check');
-
-          if (isSelected) {
-            // ROJO INSTITUCIONAL ACTIVO
-            card.classList.remove('bg-slate-900', 'border-slate-800');
-            card.classList.add('bg-brand-950/40', 'border-brand-500', 'ring-2', 'ring-brand-500/40');
-            if (check) {
-              check.classList.remove('border-slate-600', 'text-transparent', 'bg-transparent');
-              check.classList.add('border-brand-500', 'bg-brand-600', 'text-white');
-            }
-          } else {
-            card.classList.remove('bg-brand-950/40', 'border-brand-500', 'ring-2', 'ring-brand-500/40');
-            card.classList.add('bg-slate-900', 'border-slate-800');
-            if (check) {
-              check.classList.remove('border-brand-500', 'bg-brand-600', 'text-white');
-              check.classList.add('border-slate-600', 'text-transparent', 'bg-transparent');
-            }
-          }
-        });
-      }
-
-      function generateWhatsAppText(res) {
-        const minStr = formatMoney(res.precioSugeridoMin);
-        const maxStr = formatMoney(res.precioSugeridoMax);
-        return `Hola! Para una pieza de esas dimensiones (${appState.dimX}x${appState.dimY}x${appState.dimZ} cm) en ${res.mat.name}, el presupuesto estimado ronda entre *${minStr}* y *${maxStr}*.\n\n⚠️ *Aclaración:* La cotización corresponde a la pieza impresa en el color de filamento elegido (sin pintura ni acabado artesanal).\n\nEl valor final se confirma una vez que revisemos el archivo 3D.`;
-      }
-
-      // 7. COPY & WHATSAPP
-      function copyWhatsApp() {
-        const text = generateWhatsAppText(appState.calculated || calculateQuote());
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(() => {
-            showToast("¡Presupuesto copiado listo para WhatsApp!");
-            animateButton();
-          }).catch(() => fallbackCopy(text));
-        } else {
-          fallbackCopy(text);
-        }
-      }
-
-      function fallbackCopy(text) {
-        const temp = document.createElement('textarea');
-        temp.value = text;
-        temp.style.position = 'fixed';
-        temp.style.left = '-9999px';
-        document.body.appendChild(temp);
-        temp.select();
-        try {
-          document.execCommand('copy');
-          showToast("¡Presupuesto copiado!");
-          animateButton();
-        } catch (e) {
-          alert("Selecciona y copia el texto del mensaje.");
-        }
-        document.body.removeChild(temp);
-      }
-
-      function animateButton() {
-        const orig = "Copiar para WhatsApp";
-        btnCopyText.textContent = "✓ ¡Copiado!";
-        setTimeout(() => {
-          btnCopyText.textContent = orig;
-        }, 2000);
-      }
-
-      function openDirectWhatsApp() {
-        const text = generateWhatsAppText(appState.calculated || calculateQuote());
-        const url = "https://wa.me/?text=" + encodeURIComponent(text);
-        window.open(url, '_blank');
-      }
-
-      function showToast(msg) {
-        const toast = document.getElementById('toast');
-        const toastMsg = document.getElementById('toast-message');
-        toastMsg.textContent = msg;
-        toast.classList.remove('opacity-0', '-translate-y-4', 'pointer-events-none');
-        toast.classList.add('opacity-100', 'translate-y-0');
-        setTimeout(() => {
-          toast.classList.add('opacity-0', '-translate-y-4', 'pointer-events-none');
-          toast.classList.remove('opacity-100', 'translate-y-0');
-        }, 2200);
-      }
-
-      // 8. EVENT LISTENERS
-      function setupEvents() {
-        const onDim = () => {
-          appState.dimX = Math.max(0.1, Number(inputX.value) || 1);
-          appState.dimY = Math.max(0.1, Number(inputY.value) || 1);
-          appState.dimZ = Math.max(0.1, Number(inputZ.value) || 1);
-          updateUI();
-        };
-
-        inputX.addEventListener('input', onDim);
-        inputY.addEventListener('input', onDim);
-        inputZ.addEventListener('input', onDim);
-
-        document.querySelectorAll('.btn-step').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const targetId = btn.getAttribute('data-target');
-            const dir = Number(btn.getAttribute('data-dir')) || 1;
-            const input = document.getElementById(targetId);
-            if (input) {
-              let cur = parseFloat(input.value) || 0;
-              let next = Math.max(0.5, Math.min(100, Math.round((cur + (dir * 0.5)) * 10) / 10));
-              input.value = next;
-              input.dispatchEvent(new Event('input'));
-            }
-          });
-        });
-
-        document.querySelectorAll('.btn-preset').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const x = Number(btn.getAttribute('data-x'));
-            const y = Number(btn.getAttribute('data-y'));
-            const z = Number(btn.getAttribute('data-z'));
-            const g = Number(btn.getAttribute('data-geom'));
-
-            appState.dimX = x;
-            appState.dimY = y;
-            appState.dimZ = z;
-            appState.geomIndex = g;
-
-            inputX.value = x;
-            inputY.value = y;
-            inputZ.value = z;
-
-            updateUI();
-            showToast(`Cargado: ${btn.textContent}`);
-          });
-        });
-
-        document.querySelectorAll('.geom-card').forEach(card => {
-          card.addEventListener('click', () => {
-            appState.geomIndex = Number(card.getAttribute('data-index'));
-            updateUI();
-          });
-        });
-
-        selectMaterial.addEventListener('change', () => {
-          appState.materialKey = selectMaterial.value;
-          updateUI();
-        });
-
-        selectPrinter.addEventListener('change', () => {
-          appState.printerProfile = selectPrinter.value;
-          updateUI();
-        });
-
-        sliderMargin.addEventListener('input', () => {
-          appState.safetyMargin = Number(sliderMargin.value);
-          updateUI();
-        });
-
-        btnCopyWhatsapp.addEventListener('click', copyWhatsApp);
-        btnMobileCopy.addEventListener('click', copyWhatsApp);
-        btnOpenWaDirect.addEventListener('click', openDirectWhatsApp);
-        btnMobileWaDirect.addEventListener('click', openDirectWhatsApp);
-
-        btnToggleAdvanced.addEventListener('click', () => {
-          const isHidden = bodyAdvanced.classList.contains('hidden');
-          if (isHidden) {
-            bodyAdvanced.classList.remove('hidden');
-            arrowAdvanced.classList.add('rotate-180');
-          } else {
-            bodyAdvanced.classList.add('hidden');
-            arrowAdvanced.classList.remove('rotate-180');
-          }
-        });
-
-        function updateModalElectricityHint() {
-          const kw = (Number(document.getElementById('cfg-printer-watts').value) || 110) / 1000;
-          const kwh = Number(document.getElementById('cfg-kwh-price').value) || 150;
-          const costH = kw * kwh;
-          labelElecPerHour.textContent = `$${costH.toFixed(2)} / hora`;
-        }
-
-        document.getElementById('cfg-printer-watts').addEventListener('input', updateModalElectricityHint);
-        document.getElementById('cfg-kwh-price').addEventListener('input', updateModalElectricityHint);
-
-        btnOpenSettings.addEventListener('click', () => {
-          document.getElementById('cfg-kwh-price').value = config.kwhPrice;
-          document.getElementById('cfg-printer-watts').value = config.printerWatts;
-          document.getElementById('cfg-machine-wear').value = config.machineWearHour;
-          document.getElementById('cfg-rounding').value = config.rounding || "100";
-          document.getElementById('cfg-price-pla').value = config.filamentPrices.PLA;
-          document.getElementById('cfg-price-petg').value = config.filamentPrices.PETG;
-          document.getElementById('cfg-price-abs').value = config.filamentPrices.ABS;
-          document.getElementById('cfg-price-tpu').value = config.filamentPrices.TPU;
-          document.getElementById('cfg-fixed-cost').value = config.fixedCost;
-          document.getElementById('cfg-gain-multiplier').value = config.profitMultiplier;
-          document.getElementById('cfg-mult-label').textContent = `x ${Number(config.profitMultiplier).toFixed(1)}`;
-
-          updateModalElectricityHint();
-
-          modalSettings.classList.remove('hidden');
-          setTimeout(() => modalSettings.classList.remove('opacity-0'), 10);
-        });
-
-        const closeSettings = () => {
-          modalSettings.classList.add('opacity-0');
-          setTimeout(() => modalSettings.classList.add('hidden'), 200);
-        };
-
-        btnCloseSettings.addEventListener('click', closeSettings);
-        modalSettings.addEventListener('click', (e) => {
-          if (e.target === modalSettings) closeSettings();
-        });
-
-        const multSlider = document.getElementById('cfg-gain-multiplier');
-        multSlider.addEventListener('input', () => {
-          document.getElementById('cfg-mult-label').textContent = `x ${Number(multSlider.value).toFixed(1)}`;
-        });
-
-        btnSaveSettings.addEventListener('click', () => {
-          config.kwhPrice = Number(document.getElementById('cfg-kwh-price').value) || 150;
-          config.printerWatts = Number(document.getElementById('cfg-printer-watts').value) || 110;
-          config.machineWearHour = Number(document.getElementById('cfg-machine-wear').value) || 450;
-          config.rounding = document.getElementById('cfg-rounding').value;
-          config.filamentPrices.PLA = Number(document.getElementById('cfg-price-pla').value) || 25000;
-          config.filamentPrices.PETG = Number(document.getElementById('cfg-price-petg').value) || 30000;
-          config.filamentPrices.ABS = Number(document.getElementById('cfg-price-abs').value) || 30000;
-          config.filamentPrices.TPU = Number(document.getElementById('cfg-price-tpu').value) || 35000;
-          config.fixedCost = Number(document.getElementById('cfg-fixed-cost').value) || 1500;
-          config.profitMultiplier = Number(multSlider.value) || 2.5;
-
-          saveConfig();
-          closeSettings();
-          updateUI();
-          showToast("Tarifas guardadas");
-        });
-
-        btnResetDefaults.addEventListener('click', () => {
-          if (confirm("¿Restablecer las tarifas a los valores de fábrica?")) {
-            config = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
-            saveConfig();
-            closeSettings();
-            updateUI();
-            showToast("Tarifas restablecidas");
-          }
-        });
-      }
-
-      setupEvents();
-      updateUI();
-    })();
   </script>
 </body>
 </html>
