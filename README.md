@@ -1,6 +1,6 @@
-# ISES 3D Pro — Calculadora Profesional de Costos y Presupuestos FDM 🏛️⚙️
+# ISES 3D Pro — Calculadora Técnica, Visor 3D y Planificador FDM 🏛️⚙️
 
-Sistema técnico y financiero de costos, planificación y presupuestación para impresión 3D FDM, desarrollado para el **Laboratorio de Fabricación Digital y Prototipado del Instituto de Educación Superior (ISES)**.
+Sistema profesional de costos, análisis geométrico 3D, planificación Gantt y presupuestación formal para impresión 3D FDM, desarrollado para el **Laboratorio de Fabricación Digital y Prototipado del Instituto de Educación Superior (ISES)**.
 
 Disponible online en GitHub Pages: **[https://3dises.github.io/Calcu3D/](https://3dises.github.io/Calcu3D/)**
 
@@ -8,55 +8,45 @@ Disponible online en GitHub Pages: **[https://3dises.github.io/Calcu3D/](https:/
 
 ## 🎨 Identidad Visual Institucional
 
-Diseñada rigurosamente bajo los colores institucionales de ISES en su orden estricto de jerarquía:
+Diseñada bajo los colores institucionales de ISES en orden estricto de prioridad:
 
-1. **Blanco (Prioridad 1 — Predominante)**: Fondos limpios, tarjetas de máxima legibilidad, contraste elevado, claridad tipográfica y estética técnica/académica impecable.
-2. **Rojo Institucional (Prioridad 2 — Acento Primario)**: Emblema ISES, botones de acción principal (CTA), indicadores de estado activo, cintas de cabecera y destacados visuales clave (`#dc2626`).
-3. **Azul Académico / Técnico (Prioridad 3 — Estructura y Detalles)**: Encabezados de tarjetas, badges de ingeniería, fórmulas de cálculo, detalles de amortización de maquinaria y barras de desglose (`#1e3a8a` / `#2563eb`).
-
----
-
-## 🚀 Principales Capacidades y Módulos
-
-### 1. Arquitectura de Modo Dual
-- **Modo Profesional / Académico**: Desglose exhaustivo de ingeniería económica: multi-material dinámico, amortización técnica de equipamiento, tareas operativas de mano de obra (slicing, setup, post-procesado), insumos físicos (tornillería, insertos, argollas), comisiones bancarias, impuestos y prorrateo de gastos fijos.
-- **Modo Rápido / Estimado**: Cotización ágil orientada a prototipos rápidos y estudiantes, calculando automáticamente piezas por placa, horas, gramos y margen comercial base.
-
-### 2. Lector Inteligente de Archivos G-Code (100% en el Navegador)
-- Arrastrá o seleccioná tu archivo `.gcode`, `.gco`, `.bgcode` o `.txt`.
-- Extrae automáticamente los metadatos de laminación de:
-  - **UltiMaker Cura** (`TIME`, `Filament used`).
-  - **PrusaSlicer**, **OrcaSlicer** y **Bambu Studio** (`estimated printing time`, `filament used [g]`).
-- Soporta detección de múltiples colores (matrices de filamento para AMS / MMU) y completa los campos de tiempo y peso de manera instantánea y privada.
-
-### 3. Motor de Cálculo Financiero y Matemático Riguroso
-- **Planificación de Lote**: Relación entre cantidad total y capacidad de cama (`placas = ceil(cantidad / capacidad)`), con soporte de tiempo por unidad, por placa o por pedido.
-- **Filamentos Dinámicos**: Agregado ilimitado de materiales (PLA, PETG, ABS, TPU, etc.) con cálculo de merma y purga multicolor.
-- **Energía y Máquina**: Watts reales de consumo (110W promedio) y tarifa eléctrica local ($/kWh). Amortización horaria configurable entre tarifa plana o depreciación contable según vida útil, horas operativas y mantenimiento.
-- **Reserva Probabilística de Fallas**: Aplicación de la fórmula exacta `Costo / (1 - TasaFalla)` para garantizar la cobertura de reimpresiones imprevistas.
-- **Mano de Obra Paramétrica**: Asignación de tareas operativas aplicables una sola vez (por pedido), por cada placa o por cada unidad.
-- **Margen Comercial Real vs. Recargo (Markup)**: Cálculo transparente de beneficio neto garantizando que las comisiones bancarias e impuestos no erosionen la ganancia.
-
-### 4. Escenarios de Precios (3 Tiers)
-- **No Perder (Punto de Equilibrio / Break-even)**: Costo neto de fabricación y entrega sin margen de beneficio.
-- **Recomendado (Margen Institucional)**: Precio planificado con margen de rentabilidad y reinversión (default 35%).
-- **Premium / Urgencia (+15%)**: Para entregas prioritarias, pedidos exprés o producción con tolerancias especiales.
-
-### 5. Herramientas de Exportación y Presupuestación
-- **Presupuesto Técnico Imprimible / Guardar PDF**: Vista adaptada mediante `@media print` con membrete formal de ISES, número correlativo de presupuesto, fecha, validez (7 días), desglose de costos y condiciones de entrega (aclaración técnica de acabado natural *sin pintura*).
-- **Cotizador para WhatsApp**: Generación instantánea de presupuesto formal con formato prolijo, detalle técnico y enlace de apertura directa en WhatsApp.
-- **Ficha Técnica para Docencia**: Copia del informe de eficiencia y costos al portapapeles.
-- **Persistencia Automática**: Todos los datos y configuraciones se guardan en el navegador (`localStorage`) con opción de restablecimiento a valores de fábrica.
+1. **Blanco (Prioridad 1 — Predominante)**: Superficies limpias, alta legibilidad, contraste técnico e informes listos para imprimir.
+2. **Rojo Institucional (Prioridad 2 — Acento Primario `#dc2626`)**: Emblema ISES, botones de acción principal, perfiles comerciales, bordes de énfasis y métricas clave.
+3. **Azul Académico / Técnico (Prioridad 3 — Estructura `#1e3a8a` / `#2563eb`)**: Cabeceras técnicas, visor 3D, barra de desglose, planificador de etapas y fórmulas de ingeniería.
 
 ---
 
-## 💻 Ejecución Local
+## 🚀 Funcionalidades Principales
 
-La aplicación está contenida en un único archivo autónomo (`index.html`) sin dependencias de compilación ni servidores backend:
+### 1. Visor 3D e Importador Inteligente (`.STL` · `.3MF` · `.GCODE`)
+- **Visor WebGL 100% local**: Arrastrá o seleccioná archivos `.stl` (binario o ASCII) o `.3mf` para inspeccionarlos sobre una cama virtual (`220×220 mm` / `256×256 mm`) con rotación, zoom y vista en malla, además de un **modelo técnico demo** integrado.
+- **Análisis Geométrico Automático**: Mide dimensiones ($X \times Y \times Z$), volumen sólido ($\text{cm}^3$), área superficial y estima consumo de filamento y tiempo según polímero, % de relleno y altura de capa.
+- **Lectura Exacta de Laminadores**: Lee metadatos de tiempo y peso (incluyendo múltiples colores AMS/MMU) desde `.gcode`, `.gco` y `.3mf` laminados (Cura, Bambu Studio, OrcaSlicer, PrusaSlicer).
 
-1. Abrir `index.html` en cualquier navegador web moderno (Chrome, Edge, Firefox, Safari).
-2. Los datos y fórmulas funcionan 100% offline y de manera privada.
+### 2. Selector de Perfiles de Tarifa y Modo Dual
+- **Modo Profesional / Académico** y **Modo Rápido** (con renumeración automática de pasos).
+- **Perfiles de Tarifa Institucionales**:
+  - **Uso Interno / Cátedra**: Costo puro de reposición sin margen ni mano de obra comercial.
+  - **Tarifa Estudiantil**: Margen reducido para fondo de mantenimiento y reposición.
+  - **Comercial Externo**: Margen completo, amortización de equipamiento, mano de obra y comisiones.
+  - **Personalizado**: Ajuste manual libre.
+
+### 3. Filamentos con Color Dinámico y Casilleros Destacados
+- Las tarjetas de filamento detectan automáticamente el color escrito en el nombre (Rojo, Azul, Blanco, Negro, Verde, etc.) y permiten ajustarlo manualmente con un selector cromático, aplicando un **borde y teñido leve** a la tarjeta y al modelo del visor 3D.
+- Casilleros de entrada y salida clave resaltados para lectura rápida en taller.
+
+### 4. Planificador de Producción y Diagrama de Gantt
+- Programa automáticamente las placas en paralelo según cantidad de impresoras disponibles, horas diarias y eficiencia operativa.
+- Calcula **plazo estimado en días hábiles**, **fecha estimada de entrega** y **alerta de aprovechamiento de última placa**.
+
+### 5. Tabla Comparativa de Economía de Escala y Guía En Vivo
+- Simula automáticamente precios unitarios y ahorros para `1`, `5`, `10`, `25` y `50` unidades (aplicable con un clic).
+- Sección educativa inferior con **cuentas en vivo** usando los valores del proyecto actual.
+
+### 6. Personalización de PDF Oficial y Cotización WhatsApp
+- Membrete A4 profesional configurable con datos del solicitante, seña (%), plazo automático o personalizado, validez, logo institucional editable, desglose interno opcional y cláusula automática de acabado (**sin pintura** por defecto, o con detalle de post-procesado si se activa).
+- Generación directa de presupuesto formateado para **WhatsApp** y copia de **Ficha Técnica**.
 
 ---
 
-*Desarrollado para ISES — Cátedra de Modelado y Producción 3D.*
+*Desarrollado para ISES — Laboratorio de Fabricación Digital 3D.*
